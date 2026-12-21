@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/BULKER_SUCKER/BULKER_SUCKER.html"
+    }
+  ]
+}
