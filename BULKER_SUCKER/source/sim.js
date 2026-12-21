@@ -1,9 +1,9 @@
 const B=(()=>{
 const parts=['팔','가슴','어깨','등','하체'],gym=['덤벨 컬','벤치프레스','숄더프레스','랫풀다운','스쿼트'],
-stations=[[-3,5],[3,5],[5,-4],[-4,-5],[-6.7,0]].map(([x,z],j)=>({x,z,i:j})),heights=[1.25,1.36,1.45,1.33,.64],evo=[0,25,65,120],caps=[12,24,40,60],brood=[0,4,8,16],maxDrops=16*brood.at(-1),dt=1/30
+stations=[[-3,5],[3,5],[5,-4],[-4,-5],[-6.7,0]].map(([x,z],j)=>({x,z,i:j})),heights=[1.25,1.36,1.45,1.33,.64],evo=[0,25,65,120],caps=[12,24,40,60],brood=[1,4,8,16],bonusStep=20,maxDrops=16*brood.at(-1),dt=1/30
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),dis=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),dist=(a,b)=>Math.hypot(dis(a,b),a.y-b.y),dir=a=>({x:Math.sin(a),z:-Math.cos(a)}),angle=(a,b)=>Math.atan2(b.x-a.x,a.z-b.z),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a))
 const lv=n=>clamp(Math.floor(n/10),0,3),power=(h,i)=>1-Math.min(3,Math.floor(h.loss[i]/12))*.1
-const stageReps=20,ruinStage=4,startingHP=160,repHP=6
+const stageReps=20,ruinStage=4,startingHP=200,repHP=5
 const stages=[1,1.22,1.45,1.75,3.25,4.25,5.3,6.4]
 const ranks=['루키','파이터','헤비급','챔피언','거인','타이탄','콜로서스','월드 클래스']
 const fieldNames=['물건 컬','푸쉬업','물건 숄더프레스','건물 풀업','통나무 스쿼트']
@@ -80,7 +80,7 @@ function startExercise(s,v,key){
  }
  const field=fieldMove(s,v,key),i=field?field.i:key==='e'?near(s,v):-1
  if(i<0)return
- h.field=field;h.ex=i;h.curlSide=1;h.offset=h.cycle=h.seq=0;h.attempt=h.hold=false
+ h.field=field;h.ex=i;h.curlSide=1;h.cycle=h.seq=0;h.attempt=h.hold=false
  changeKey(h);h.jump=h.slamCharge=0;h.clapQueue=0;h.v=0;h.air=0
  event(s,'gym',h,field?.name||gym[i])
 }
@@ -209,7 +209,7 @@ function streetTarget(s,v){
 }
 function canSip(s,v){
  let p=streetTarget(s,v),m=s.m
- return !!p&&!m.latched&&!m.meal&&!m.cool&&!m.stun&&!(m.dive>0)&&dist(m,v.hit.point)<=2.35&&clearPath(s,m,v.hit.point)
+ return !!p&&!m.latched&&!m.meal&&!m.cool&&!m.stun&&!(m.dive>0)&&dist(m,v.hit.point)<=biteRange&&clearPath(s,m,v.hit.point)
 }
 function leaveStreet(m){
  let d=dir(m.approach||0)
@@ -247,7 +247,7 @@ function streetBite(s,I,press,moving){
 function introLength(seconds){return seconds===720?10:4.6}
 function start(duration=180,train=false,difficulty=1){
 let h=Object.assign(player(0,0,6,0,startingHP),{energy:0,wingCap:0,total:0,size:1,stage:0,field:null,rep:Array(parts.length).fill(0),loss:Array(parts.length).fill(0),welts:Array(parts.length).fill(0),sites:Array(parts.length).fill(null),slow:0,perfect:0,combo:0,record:0,ex:-1,cycle:0,attempt:false,seq:0,held:-1,air:0,jump:0}),
-m=Object.assign(player(0,1.37,-17.3,Math.PI,12),{energy:18,perch:null,blood:0,inbox:{},l:0,part:1,latched:false,spawn:0,feed:0,dive:0})
+m=Object.assign(player(0,1.37,-17.3,Math.PI,12),{perch:null,blood:0,overflow:0,inbox:{},l:0,part:1,latched:false,spawn:0,feed:0,dive:0})
 let objects=placements.map(([x,z,k,y=0],id)=>({x,y,z,k,id,used:0}))
 return {h,m,objects,people:streetLife(),kids:[],next:1,t:0,pre:train?0:introLength(duration),limit:duration,ot:duration/6,zone:train?2:0,r:train?radii[2]:radii[0],drops:[],dropId:0,train,win:'',events:[],eid:0,shots:[],bot:{level:difficulty,next:2,goal:0,flight:0,wait:0,turn:1,attempt:0}}
 }
@@ -631,7 +631,7 @@ touch(boxTime(o,d,{...leg,y:h.y+.41*g},.136*size.thigh*g+pad,.41*g+pad,.154*size
 }
 best.point=add(o,d,best.t);return best
 }
-const bugEndurance=18
+const dartDamage=15,childDartDamage=4,biteRange=2.8
 function capacity(h){return [0,1.5,3,5][lv(h.rep[3])]*power(h,3)}
 function wings(h){
  const cap=capacity(h)
@@ -656,26 +656,24 @@ function restWall(s,p){
 function bugWings(s,I){
  const m=s.m,k=I.k,rest=I.a.includes('rest')
  if(m.latched||m.meal){
-  m.perch=null;m.energy=Math.min(bugEndurance,m.energy+dt*2.4);return false
+  m.perch=null;return false
  }
  if(m.perch&&(m.impulse||m.stun>0||m.perch.gym&&s.ruined))m.perch=null
  if(m.perch?.floor&&Math.abs(m.y-surface(m.x,m.z,m.y,s)-.28)>.12)m.perch=null
  if(m.perch){
-  m.energy=Math.min(bugEndurance,m.energy+dt*4.5)
   const moving=k.space||k.w||k.s||k.a||k.d
   if(!moving)m.waitForLift=false
-  const takeoff=m.cpu?m.energy>=12:rest||moving&&!m.waitForLift||I.a.includes('left')
-  if(!takeoff||m.energy<.45){m.walk=0;return true}
+  const takeoff=m.cpu||rest||moving&&!m.waitForLift||I.a.includes('left')
+  if(!takeoff){m.walk=0;return true}
   if(m.perch.floor)m.y+=.16
   m.perch=null;m.descent=false;return false
  }
- if(m.dive>0||m.seek){m.energy=Math.max(0,m.energy-dt);return false}
- if(rest&&m.energy>.01)m.descent=!m.descent
- if(m.descent&&k.space&&!rest&&m.energy>=.45)m.descent=false
- m.energy=Math.max(0,m.energy-dt)
- if(m.energy<.00001){m.energy=0;m.descent=true}
- const floor=surface(m.x,m.z,m.y,s)+.28
- if(m.descent||k.shift&&m.y<=floor+.025){
+ if(m.dive>0||m.seek)return false
+ // Only an explicit landing command can interrupt continuous flight.
+ if(rest)m.descent=!m.descent
+ if(m.descent&&k.space&&!rest)m.descent=false
+ if(m.descent){
+  const floor=surface(m.x,m.z,m.y,s)+.28
   const wall=!m.impulse&&restWall(s,m)
   m.walk=0
   if(wall){m.x=wall.x;m.z=wall.z;m.perch=wall}
@@ -772,7 +770,7 @@ function biteBase(h){
  return h.ex>=0?liftPose(h).chest:{x:h.x,y:h.y+1.36*sizeOf(h),z:h.z}
 }
 function canBite(s,site,v=sight(s,'m')){
- if(!site||s.m.meal||s.m.stun||s.m.cool||s.m.latched||s.m.dive>0||dist(s.m,site)>2.35)return false
+ if(!site||s.m.meal||s.m.stun||s.m.cool||s.m.latched||s.m.dive>0||dist(s.m,site)>biteRange)return false
  if(dist(site,biteBase(s.h))>1.85*sizeOf(s.h))return false
  let d=sub(site,v.start),along=dot(d,v.ray)
  if(along<-.04||dist(site,add(v.start,v.ray,along))>.25)return false
@@ -832,49 +830,24 @@ function tryBite(s,I,v){
  }
  if(cast(m,'bite',true,m.l)){
   let target=biteTarget(h,take)
-  if(dist(m,target)>2.45||!clearPath(s,m,target))return
+  if(dist(m,target)>biteRange+.1||!clearPath(s,m,target))return
   m.part=take.part;m.site=take.site;m.dive=.48
  }else if(m.casts.bite)m.casts.bite.take=take
 }
 function point(h,i){if(h.ex>=0)return liftPose(h).anchors[i];let size=build(h),a=(h.facing??h.a)+[1.57,0,-1.5,Math.PI,.65][i],d=dir(a),r=[size.spread+.085*size.arm,.28*size.depth,size.spread+.025*size.deltoid,.26*size.depth,size.hips+.084*size.thigh][i];return{x:h.x+r*d.x*sizeOf(h),y:h.y+heights[i]*sizeOf(h),z:h.z+r*d.z*sizeOf(h)}}
-// The gauge, release checks, PERFECT and the CPU all use the same moving target.
+// Keep the centre on the same beat. Both coloured windows use the same scale.
 function timing(h){
- let scale=.5+.5*h.hp/h.max
- return {center:.87+(h.offset||0),green:.225*scale,gold:.055*scale}
+ const pressure=Math.min(.55,(h.sappers||0)>0?.2+.1*(h.sappers-1):0)
+ const scale=(.5+.5*h.hp/h.max)*(1-pressure)
+ return {center:.87,green:.225*scale,gold:.055*scale,pressure}
 }
 function ready(h){let z=timing(h);return Math.abs(h.cycle-z.center)<=z.green}
-// Each active feeder has its own three-second clock. Space concurrent bites
-// apart so that two arriving on one tick cannot cancel each other's jumps.
-function shiftTiming(s){
- let h=s.h,occupied=0,active=0,feeders=[s.m,...s.kids]
- for(let p of feeders){
-  if(!p.drinking||!p.latched||p.hp<=0||h.ex<0){p.nextShift=0;continue}
-  active++
-  if(!p.nextShift){
-   let delay=0
-   while(delay<90&&feeders.some(q=>{
-    if(q===p||!q.drinking||!q.nextShift)return false
-    let gap=Math.abs(q.nextShift-delay)
-    return Math.min(gap,90-gap)<8
-   }))delay+=9
-   p.nextShift=1+Math.min(delay,81)
-  }
-  if(--p.nextShift>0)continue
-  if(occupied){p.nextShift=9;continue}
-  occupied=1;p.nextShift=90
-  h.shiftCount=(h.shiftCount||0)+1
-  const f=(h.shiftCount*.618034+(p.id||0)*.371)%1
-  h.offset=(h.offset||0)>0?-.52+f*.21:.245+f*.135
- }
- h.sappers=active
- if(!active)h.offset=0
-}
 function updateBites(s){
  const h=s.h
  let bitten=0
  for(let p of [s.m,...s.kids])if(p.drinking)bitten|=1<<p.part
  for(let i=0;i<h.welts.length;i++)h.welts[i]=clamp(h.welts[i]+(bitten&(1<<i)?dt/7:-dt*.082),0,1)
- shiftTiming(s)
+ h.sappers=h.ex<0?0:[s.m,...s.kids].filter(p=>p.drinking&&p.latched&&p.hp>0).length
 }
 const exerciseKeys=['w','a','s','d']
 function drawKey(h,previous){
@@ -915,7 +888,7 @@ h.attempt=true
 if(pressed&&ready(h)){
 let z=timing(h),center=Math.abs(h.cycle-z.center)<=z.gold,gain=repHP*(center?2:1)
 h.combo++;h.record=Math.max(h.record,h.combo);if(center)h.perfect++
-let before=lv(h.rep[i]);h.rep[i]++;h.seq++;h.loss[i]=Math.max(0,h.loss[i]-repHP);h.max+=gain;h.hp+=gain
+let before=lv(h.rep[i]);h.rep[i]++;h.seq++;h.loss[i]=Math.max(0,h.loss[i]-6);h.max+=gain;h.hp+=gain
 let milestone=i===4&&h.rep[4]===10?'충전 점프 · 착지 공격 해금!':i===0&&h.rep[i]===10?'박수 → 장풍 진화!':lv(h.rep[i])>before?parts[i]+' 레벨 '+lv(h.rep[i])+'!':''
 const pose=liftPose(h)
 event(s,'rep',pose.chest,(center?'PERFECT':'GOOD')+'  현재·최대 체력 +'+gain+(milestone?'　'+milestone:''))
@@ -923,14 +896,35 @@ Object.assign(s.events.at(-1),{grade:center?'PERFECT':'GOOD',gain,milestone,perf
 evolveAthlete(s)
 }else missRep(s,!pressed?'입력 키를 확인하세요':h.cycle<timing(h).center?'조금 빨랐어요':'조금 늦었어요')
 }
-function walk(p,k,speed,fly=false){
-let x=+!!k.d-!!k.a,z=+!!k.w-!!k.s,y=fly?+!!k.space-!!k.shift:0,L=Math.hypot(x,z,y),v=speed*dt/Math.max(1,L),d=dir(p.a)
+function avoidProps(s,h){
+let push=(o,r)=>{let range=dis(h,o);if(range<r){let d=dir(angle(o,h));h.x=o.x+d.x*r;h.z=o.z+d.z*r}}
+if(s.collapse==null&&h.y<1.04)for(let i=0;i<stations.length;i++)push(stations[i],1.29)
+for(let o of s.objects)if(o.k&&!o.used&&!(o.k===12&&giantStride(h))&&h.y>=o.y-.15&&h.y<o.y+(o.wreck?wreckSize(o):objectBounds[o.k])[1]*2-.04)push(o,o.wreck?Math.min(.75,loot[o.k].clearance):loot[o.k].clearance)
+}
+// Client-only position estimate. Combat and exercise results always come from the server.
+function predictMove(s,role,from,k,yaw,seconds){
+ const human=role==='h',p={...s[role],x:from.x,y:from.y,z:from.z,a:yaw}
+ if(p.stun>0||p.impulse||p.meal||p.latched||p.perch||p.descent||p.dive>0||p.hp<=0)return null
+ if(human){
+  if(p.ex>=0||p.casts.shake||(!p.air&&p.y>0&&!p.onRoof))return null
+  p.motions={...p.motions}
+  walk(p,k,walkSpeed(p),p.air>0,seconds)
+  avoidProps(s,p)
+  if(p.air>0)p.y=clamp(p.y,.25,insideGym(p,s)?5.8-2.03*sizeOf(p):16)
+ }else walk(p,k,6+p.l,true,seconds)
+ constrain(p,from,human,s)
+ if(!human)p.y=clamp(p.y,.28,insideGym(p,s)?5.6:24)
+ return {x:p.x,y:p.y,z:p.z}
+}
+function walkSpeed(h){return (h.air>0?5:(5+.5*lv(h.rep[4]))*power(h,4))*(h.slow>0?slowFactor:1)}
+function walk(p,k,speed,fly=false,seconds=dt){
+let x=+!!k.d-!!k.a,z=+!!k.w-!!k.s,y=fly?+!!k.space-!!k.shift:0,L=Math.hypot(x,z,y),v=speed*seconds/Math.max(1,L),d=dir(p.a)
 p.x+=(z*d.x-x*d.z)*v;p.z+=(z*d.z+x*d.x)*v;p.y+=y*v;p.walk=L?1:0
 }
 function toward(p,q,v){let f=Math.min(1,v*dt/(dist(p,q)||.001));for(let k of ['x','y','z'])p[k]+=(q[k]-p[k])*f}
 function detach(s,p,stun=0,force=0){
 if(!p.latched&&!force)return
-p.latched=false;p.nextShift=0;p.feed=0;p.stun=stun;p.dive=0;p.cool=.55
+p.latched=false;p.feed=0;p.stun=stun;p.dive=0;p.cool=.55
 let a=angle(s.h,p),d=dir(a);p.x+=d.x*force;p.z+=d.z*force;p.y+=force*.45
 }
 function hitWalker(s,p,n,dir,push){
@@ -1044,7 +1038,7 @@ p.stun=Math.max(p.stun,.12+.055*loot[k].tier);p.dive=0;p.walk=0
 function applyImpulse(s,p,elapsed=dt){
 let f=p.impulse
 if(!f)return
-let length=f.remaining*(1-Math.exp(-9*elapsed)),wall=trace(s,p,f,length,'',.075)
+let length=f.remaining*(1-Math.exp(-(f.shake?5.5:9)*elapsed)),wall=trace(s,p,f,length,f.shake?'bounds':'',f.shake?.15:.075)
 let move=wall.type==='none'?length:Math.max(0,wall.t-.01)
 p.x+=f.x*move;p.y+=f.y*move;p.z+=f.z*move;f.remaining-=length
 if(wall.type!=='none'||f.remaining<.025)delete p.impulse
@@ -1056,7 +1050,7 @@ applyImpulse(s,m,elapsed)
 return {...s,m}
 }
 // Wind-ups run independently of locomotion and of each other. Cooldowns begin at release.
-const warmup={shake:[45,33,21,12],clap:[0,4,8,12],throw:loot.map(o=>[3,6,10,14][o.tier]),dart:[0,2,4,6],bite:[0,0,2,4]}
+const warmup={shake:[90,0,0,0],clap:[0,4,8,12],throw:loot.map(o=>[3,6,10,14][o.tier]),dart:[0,2,4,6],bite:[0,0,2,4]}
 function cast(p,kind,pressed,rank){
 let c=p.casts[kind]
 if(!c){
@@ -1133,43 +1127,54 @@ function walkerClap(s,p,v){
  return 0
 }
 // Chest training reduces the wind-up and adds one grip at each milestone.
-const catchCooldown=6,catchDamage=12
+const shakeDistance=16
 function catchStats(h){
- let rank=lv(h.rep[1]),ticks=warmup.shake[rank]
- return {rank,limit:rank+1,ticks,seconds:ticks*dt}
+ const rank=lv(h.rep[1]),ticks=warmup.shake[rank]
+ return {rank,ticks,seconds:ticks*dt,cooldown:[6,6,5,4][rank],stun:[0,0,.5,1][rank]}
 }
 function beginCatch(s,all){
  const h=s.h
  if(h.casts.shake||h.cd.shake>0)return
- const {ticks,limit}=catchStats(h)
- let victims=all.filter(p=>p.latched&&p.hp>0).sort((a,b)=>(b.feed||0)-(a.feed||0)||(a.id||0)-(b.id||0)).slice(0,limit)
- if(!victims.length)return
+ const ids=all.filter(p=>p.latched&&p.hp>0).map(p=>p.id||0)
+ if(!ids.length)return
+ const {ticks,stun,cooldown}=catchStats(h)
  h.ex=-1;h.field=null
- h.casts.shake={left:ticks,total:ticks,ids:victims.map(p=>p.id||0),parts:victims.map(p=>p.part)}
+ h.casts.shake={left:ticks,total:ticks,ids,stun,cooldown}
+ if(!ticks)return
+ h.jump=h.leap=h.clapQueue=0
+ delete h.casts.clap;delete h.casts.throw
  event(s,'reach',h)
 }
-// Resolve after voluntary detach and squad commands, so a last-tick escape counts.
-// Never replace a mosquito that escaped with one that landed after the key press.
+// Fan out insects sharing one bite site. If the nearest wall is too close,
+// redirect the burst along a clear path, without tunneling through a wall.
+function shakeAway(s,p,stun){
+ const h=s.h
+ Object.assign(p,biteTarget(h,p))
+ const base=angle(h,p)+(p.id?Math.sin(p.id*2.4)*.48:0)
+ let best=-1,axis
+ for(const turn of [0,.48,-.48,1,-1,1.57,-1.57,2.2,-2.2,Math.PI]){
+  const d=unit({...dir(base+turn),y:p.y<4.5?.15:.035})
+  let reach=Math.min(shakeDistance,wallTime(p,d,shakeDistance,.15,s)-.02)
+  for(const k of ['x','z'])if(Math.abs(d[k])>.0001)
+   reach=Math.min(reach,(Math.sign(d[k])*(s.r-.25)-p[k])/d[k])
+  if(reach>best){best=reach;axis=d}
+  if(best>=shakeDistance-.01)break
+ }
+ detach(s,p,Math.max(p.stun,stun))
+ p.sipping=p.drinking=false;p.walk=0
+ if(axis&&best>.01)p.impulse={...axis,remaining:best,shake:true}
+}
 function finishCatch(s,started){
- let {h,m}=s,c=h.casts.shake
+ const {h,m}=s,c=h.casts.shake
  if(!c)return
- let victims=c.ids.map(id=>id?s.kids.find(p=>p.id===id):m).filter(p=>p?.latched&&p.hp>0)
- if(!victims.length){delete h.casts.shake;event(s,'escape',h,'모기가 빠져나갔습니다');return}
- if(c.ids.length!==victims.length){
-  c.ids=victims.map(p=>p.id||0);c.parts=victims.map(p=>p.part)
- }
- if(started||--c.left>0)return
+ const attached=[m,...s.kids].filter(p=>p.latched&&p.hp>0)
+ if(!attached.length){delete h.casts.shake;event(s,'escape',h,'모기가 모두 이탈했습니다');return}
+ c.ids=attached.map(p=>p.id||0)
+ if(c.total&&(started||--c.left>0))return
  delete h.casts.shake
- const stop=lv(h.rep[1])?(.5+.5*lv(h.rep[1]))*power(h,1):.26
- for(let p of victims){
-  let {x,y,z}=p
-  hit(s,p,catchDamage,stop)
-  p.sipping=false
-  Object.assign(s.events.at(-1),{x,y,z,caught:true,part:p.part})
- }
- h.caughtParts=c.parts
- attack(s,'shake',h,catchCooldown)
- Object.assign(s.events.at(-1),{count:victims.length,txt:'모기 '+victims.length+'마리 잡기 성공'})
+ for(const p of attached)shakeAway(s,p,c.stun)
+ attack(s,'shake',h,c.cooldown)
+ Object.assign(s.events.at(-1),{shaken:attached.length,stun:c.stun,txt:'모기 '+attached.length+'마리 밀쳐냄'+(c.stun?'　·　기절 '+c.stun+'초':'')})
 }
 // Total charge runs from Q-down, including the initial wind-up for the object's mass.
 function windThrow(h,j,k,a){
@@ -1216,11 +1221,16 @@ function previewThrow(s,v,out){
  }
  return count
 }
-function landingStrike(s,force){
+const heavyDrop=3
+function landingStrike(s,drop){
  const h=s.h,level=lv(h.rep[4])
- if(!level||!force)return
- const radius=1.55+.55*level+2.1*force+.35*(sizeOf(h)-1)
- const peak=Math.round((6+level*4)*(.45+.55*force)*power(h,4))
+ const charged=level?(h.slamCharge||0):0
+ const fall=drop>=heavyDrop?.45+.55*clamp((drop-heavyDrop)/8,0,1):0
+ // A charged leap off a roof produces one impact, using the stronger result.
+ const force=Math.max(charged,fall)
+ if(!force)return
+ const radius=1.55+.55*Math.max(1,level)+2.1*force+.35*(sizeOf(h)-1)
+ const peak=Math.round(Math.max((6+level*4)*(.45+.55*force),fall?6+8*fall:0)*power(h,4))
  const origin={x:h.x,y:h.y+.28,z:h.z}
  function strike(p,walker){
   if(p.hp<=0||p.latched)return
@@ -1235,13 +1245,27 @@ function landingStrike(s,force){
  for(const p of s.kids)strike(p,false)
  for(const p of s.people)strike(p,true)
  event(s,'slam',h)
- Object.assign(s.events.at(-1),{radius,force})
+ Object.assign(s.events.at(-1),{radius,force,drop})
+}
+function giantStride(h){return !h.air&&h.y<=.001&&h.ex<0&&sizeOf(h)>=stages[ruinStage]}
+function breakLights(s,from){
+ const h=s.h
+ if(!giantStride(h)||dis(from,h)<.0001)return
+ const reach=.42*sizeOf(h)+.11
+ for(const o of s.objects){
+  if(o.k!==12||o.used||o.wreck||o.falling||o.y>.05||dis(o,h)>reach)continue
+  o.wreck=true
+  event(s,'lampBreak',o)
+  Object.assign(s.events.at(-1),{dx:h.x-from.x,dz:h.z-from.z})
+ }
 }
 function man(s,I){
 let {h,m}=s,k=I.k,a=I.a,all=[m,...s.kids],L=i=>lv(h.rep[i])
 let press=trigger(s,'h',I)
 if(a.includes('cancelQ'))delete h.casts.throw
 if(a.includes('shift'))beginCatch(s,all)
+const shaking=h.casts.shake?.total>0
+if(shaking){a=[];k={};press=null}
 const exerciseKey=a.includes('e')?'e':a.includes('press')?'press':a.includes('curl')?'curl':null
 const queued=s.ruined&&h.afterCollapse
 if((exerciseKey||queued)&&!h.casts.shake&&!h.casts.clap&&!h.casts.throw){
@@ -1255,12 +1279,8 @@ h.air=0;h.v=-.65;h.jump=h.leap=0;h.landing=true;delete h.motions.fly
 event(s,'land',h,'비행 취소')
 }
 let speedFactor=h.slow>0?slowFactor:1
-walk(h,k,(h.air>0?5:(5+.5*L(4))*power(h,4))*speedFactor,h.air>0)
-{
-let push=(o,r)=>{let range=dis(h,o);if(range<r){let d=dir(angle(o,h));h.x=o.x+d.x*r;h.z=o.z+d.z*r}}
-if(s.collapse==null&&h.y<1.04)for(let i=0;i<stations.length;i++)push(stations[i],1.29)
-for(let o of s.objects)if(o.k&&!o.used&&h.y>=o.y-.15&&h.y<o.y+(o.wreck?wreckSize(o):objectBounds[o.k])[1]*2-.04)push(o,o.wreck?Math.min(.75,loot[o.k].clearance):loot[o.k].clearance)
-}
+walk(h,k,walkSpeed(h),h.air>0)
+avoidProps(s,h)
 if(h.air>0){h.energy=Math.max(0,h.energy-dt);if(h.energy<1e-6)h.energy=0
  h.air=h.energy;h.y=clamp(h.y,.25,insideGym(h,s)?5.8-2.03*sizeOf(h):16)
  if(k.shift&&h.y<=.251){h.air=0;h.v=-1;h.landing=true}}
@@ -1303,7 +1323,7 @@ for(let p of s.people){
 for(let p of all){
 let contact=clapContact(s,p,strike)
 if(contact===1)hit(s,p,(15+5*level)*power(h,0))
-else if(contact===2)hit(s,p,(8+2*level)*power(h,0),.5)
+else if(contact===2)hit(s,p,(8+2*level)*power(h,0))
 }
 }
 if(h.held<0){
@@ -1325,6 +1345,7 @@ attack(s,'throw',h,.3);Object.assign(s.events.at(-1),{yaw:aim.yaw,pitch:aim.pitc
 const childDrain=.75,dropSpeed=3,dropSize=.45
 function receive(s,amount){
  let m=s.m
+ m.overflow+=Math.max(0,amount-Math.max(0,m.max-m.hp))
  m.hp=Math.min(m.max,m.hp+amount);m.blood+=amount
  if(m.blood+1e-8>=evo[m.l+1]){m.l++;m.hp+=caps[m.l]-m.max;m.max=caps[m.l];event(s,'evolve',m,'진화  '+['','진화체','군단장','여왕체'][m.l])}
 }
@@ -1376,7 +1397,7 @@ if(c.mode==='look'&&!p.latched&&!p.lifterAim&&Number.isFinite(c.x)&&Number.isFin
 if(c.mode==='auto'){delete p.watchYaw;delete p.watchPitch;continue}
 if(!['go','post','bite','fire','return'].includes(c.mode))continue
 if(['bite','fire'].includes(c.mode)&&!visible)continue
-delete p.watchYaw;delete p.watchPitch;delete p.lastSeen;p.nextShift=0
+delete p.watchYaw;delete p.watchPitch;delete p.lastSeen
 p.mode=c.mode;p.feed=0;p.tx=clamp(+c.x||0,-s.r,s.r);p.tz=clamp(+c.z||0,-s.r,s.r);p.part=m.part;p.latched=false}
 let resting=bugWings(s,I)
 if(m.stun>0||m.hp<=0){m.casts={};return}
@@ -1398,7 +1419,7 @@ else if(!m.latched)walk(m,k,6+m.l,true)
 if(m.latched){m.casts={};Object.assign(m,q);m.walk=0;m.facing=angle(m,h.ex>=0?liftPose(h).chest:h);m.tilt=-.12;suck(s,m,[4,4,5,6][m.l])}
 }
 let view=m.latched?null:face(s,'m')
-if(!m.latched&&m.l&&cast(m,'dart',a.includes('right'),m.l)){attack(s,'dart',m,2);shoot(s,view.eye,view.forward,'dart',5,12,20,.047)}
+if(!m.latched&&m.l&&cast(m,'dart',a.includes('right'),m.l)){attack(s,'dart',m,2);shoot(s,view.eye,view.forward,'dart',dartDamage,12,20,.047)}
 if(a.includes('e')&&m.l&&!m.spawn&&!m.cd.birth&&m.hp>=9&&s.kids.length<brood[m.l]){m.hp-=8;m.spawn=2;m.cd.birth=4;event(s,'egg',m,'자식 생성 중')}
 }
 const childSpeed=4.2,slowFactor=.45,slowDuration=2
@@ -1502,15 +1523,30 @@ function fireAtLifter(s,p){
   return
  }
  if(!p.cd.dart){
-  shoot(s,p,dir3,'dart',2,12,15,.04)
+  shoot(s,p,dir3,'dart',childDartDamage,12,15,.04)
   s.shots.at(-1).source=p.id;p.cd.dart=3
   event(s,'kidDart',p);Object.assign(s.events.at(-1),{source:p.id,tx:aim.x,tz:aim.z})
+ }
+}
+function addChild(s,bonus=false){
+ const m=s.m
+ s.kids.push({...player(m.x,m.y+.35,m.z,m.a,6),id:s.next++,part:m.part,mode:'bite'})
+ event(s,'born',m,bonus?'추가 흡혈 · 자식 모기 +1':'자식 모기 합류')
+}
+function hatchOverflow(s){
+ const m=s.m
+ if(m.hp<=0||s.h.hp<=0)return
+ // Reserve one place for a paid egg. Keep unspent blood while the brood is full.
+ const slots=brood[m.l]-(m.spawn>0?1:0)
+ while(m.overflow+1e-8>=bonusStep&&s.kids.length<slots){
+  m.overflow=Math.max(0,m.overflow-bonusStep)
+  addChild(s,true)
  }
 }
 function swarm(s){
 if(s.m.hp<=0){s.kids=[];return}
 let {m,h}=s
-if(m.spawn>0&&(m.spawn-=dt)<=0){m.spawn=0;s.kids.push({...player(m.x,m.y+.35,m.z,m.a,6),id:s.next++,part:m.part,mode:'bite'});event(s,'born',m,'자식 모기 합류')}
+if(m.spawn>0&&(m.spawn-=dt)<=0){m.spawn=0;addChild(s)}
 const spotted=s.kids.some(p=>p.mode==='fire'||p.mode==='bite'&&!p.latched)&&known(s)
 for(let p of s.kids){
 p.sipping=false
@@ -1538,6 +1574,82 @@ else{
  }
 }
 }}
+// Pick a visible, detached target. A bite attached to the torso must never steer the camera.
+function defendGym(s,I,level){
+ const {h,m,t,bot:b}=s,{a,k}=I,eye=muzzle(h,true),g=sizeOf(h)
+ const busy=h.casts.clap||h.casts.throw||h.jump>0
+ if(h.casts.shake||h.slamCharge>0){I.yaw=h.a;I.pitch=h.pitch;return true}
+ if(!busy&&t<b.next)return false
+ const reach=clapRange(h),canSlam=lv(h.rep[4])&&h.y===0&&!h.air&&!(b.slamUntil>t)
+ let target,range,score=Infinity,low=0
+ for(const p of [m,...s.kids]){
+  if(p.latched||p.hp<=0)continue
+  const r=dist(eye,p)
+  if(r>Math.max(14,reach)||!clearPath(s,eye,p))continue
+  if(p.y<h.y+1.55&&dis(h,p)<4)low++
+  const weight=r-(p===m?1.2:0)-((p.id||0)===b.focus ? .4 : 0)
+  if(weight<score){target=p;range=r;score=weight}
+ }
+ if(!target){
+  b.strike=0
+  // Drop the wind-up if the target hid or latched on. Never throw through a wall.
+  if(h.casts.throw)a.push('cancelQ')
+  if(busy){I.yaw=h.a;I.pitch=h.pitch}
+  return !!busy
+ }
+ const aim=angles(sub(target,eye)),flat=dis(h,target)
+ function track(){
+  const spread=range<1.6*g?0:[.41,.25,.10][level]
+  I.yaw=aim.yaw+Math.sin(t*3)*spread
+  I.pitch=aim.pitch+Math.sin(t)*spread*.52
+ }
+ function recover(){b.chase=0;b.next=t+[2.65,1.95,1.35][level];b.strike=0}
+ if(h.casts.clap){track();return true}
+ if(h.casts.throw){
+  Object.assign(I,aim)
+  if(h.casts.throw.held<Math.max(h.casts.throw.total,Math.min(24,Math.ceil(range*1.6))))k.q=true
+  else if(!h.casts.throw.released){a.push('upq');recover()}
+  return true
+ }
+ const slam=canSlam&&target.y<1.55&&flat<4.1&&(low>1||range>1.4*g||b.lastAttack==='clap')
+ const clap=range<=reach&&!h.cd.clap
+ const toss=!h.cd.throw&&(h.held>=0||!(b.search>t))&&range>1.6*g&&(h.held>=0||!clap||b.lastAttack==='clap')
+ const rush=flat>1&&flat<3.9*g&&Math.abs(target.y-eye.y)<1.18*g&&!(b.rest>t)
+ if(!h.jump&&!slam&&!clap&&!toss&&!rush){b.strike=0;return false}
+ if(!b.strike)b.strike=t+[.65,.37,.21][level]
+ if(t<b.strike&&!h.jump)return false
+ let pickup
+ if(toss&&h.held<0&&!slam&&!h.jump){
+  b.search=t+1.2
+  for(const o of s.objects){
+   if(o.used||o.falling||dis(h,o)>2.85*g)continue
+   const center={x:o.x,y:o.y+(o.wreck?wreckSize(o):objectBounds[o.k])[1],z:o.z}
+   const view=angles(sub(center,eye))
+   if(item(s,sight(s,'h',view.yaw,view.pitch))===o){pickup=view;break}
+  }
+ }
+ const throwable=toss&&(pickup||h.held>=0)
+ if(!h.jump&&!slam&&!clap&&!throwable&&!rush){b.strike=0;return false}
+ if(h.ex>=0){
+  if(pickup)b.search=0
+  a.push('e');return true
+ }
+ b.focus=target.id||0
+ if(h.jump||slam){
+  I.yaw=aim.yaw;I.pitch=flat<2?1.35:.8
+  if(h.jump<.5)k.space=true
+  else{a.push('upspace');b.slamUntil=t+5;b.lastAttack='slam';recover()}
+ }else if(throwable){
+  Object.assign(I,pickup||aim);a.push('q');k.q=true;b.lastAttack='throw'
+ }else if(clap){
+  track();a.push('left');b.lastAttack='clap';recover()
+ }else{
+  if(!b.chase)b.chase=t+1.05
+  if(t>b.chase){b.chase=0;b.rest=t+3;b.strike=0;return false}
+  Object.assign(I,aim);k.w=true
+ }
+ return true
+}
 function ai(s,role){
 let {h,m,t,bot:b}=s,a=[],k={},p=role==='h'?h:m,target=p===h?m:h.ex>=0?liftPose(h).chest:h,d=dis(p,target),I={a,k,yaw:angle(p,target)}
 let level=b.level??1
@@ -1553,7 +1665,7 @@ if(!m.latched&&!m.l&&m.blood<19.99&&t<9&&d>6&&s.people[0].hp>0&&!m.cool){
 I.pitch=Math.atan2((h.ex>=0?target.y:h.y+1.36*sizeOf(h))-m.y,Math.max(.001,d))
 if(m.latched){
  let grab=h.casts.shake
- // React to the wind-up. A quick high-rank grab can beat a slower bot.
+ // Only the beginner's wind-up gives a latched mosquito time to escape.
  let flee=grab&&grab.total-grab.left+1>=[23,15,9][level]
  if(flee||(!grab&&m.feed>[3.5,2.25,1.58][level]&&(h.cd.shake||0)<.8)){
   a.push('left');b.flight=t+[2.8,2,1.4][level];b.retreat=t+.86
@@ -1586,23 +1698,22 @@ if(m.latched||s.kids.some(o=>o.latched)){
 // Turning toward a bite that rotates with the torso creates a feedback loop.
 I.yaw=h.a;I.pitch=h.pitch||0
 if(!b.react)b.react=t+[3.25,1.82,1.02][level]+Math.random()*[1.3,1,.55][level]
-if(t>b.react&&!h.cd.shake&&!h.casts.shake){a.push('shift');b.react=0;b.next=t+[2.1,1.45,.75][level]}
-}else{b.react=0
-let nearHit=d<1.48*sizeOf(h)&&Math.abs(m.y-h.y-1.35*sizeOf(h))<sizeOf(h)
-let inRange=lv(h.rep[0])&&Math.hypot(d,m.y-h.y-1.36*sizeOf(h))<=clapRange(h)
-if(h.casts.clap){I.pitch=Math.atan2(m.y-h.y-1.36*sizeOf(h),d);return I}
-if(h.ex<0&&t>b.next&&!h.cd.clap&&(nearHit||inRange)){
-I.pitch=Math.atan2(m.y-h.y-1.36*sizeOf(h),d)
-if(!b.strike)b.strike=t+[.72,.38,.18][level]
-if(t>=b.strike){if(!nearHit){I.yaw+=Math.sin(3*t)*[.53,.34,.13][level];I.pitch+=Math.sin(t)*[.28,.17,.07][level]}a.push('left');b.next=t+[2.3,1.65,1.02][level];b.strike=0}
-return I
-}else b.strike=0
+if(t>b.react&&!h.cd.shake&&!h.casts.shake&&!h.casts.clap&&!h.casts.throw&&!h.jump&&!h.slamCharge){
+ a.push('shift');b.react=0;b.next=t+[1.25,.9,.65][level];return I
 }
+}else b.react=0
+if(defendGym(s,I,level))return I
 if(h.ex>=0){
-if(h.seq>=10){a.push('e');b.goal=(b.goal+1)%parts.length}
+if(h.seq>0&&h.rep[h.ex]%10===0){a.push('e');b.goal=(b.goal+1)%parts.length}
 else if(!h.attempt){let key=required(h)
 if(!h.hold)a.push(key)
-else if(h.cycle>(level===0&&Math.cos(t*2.1)>.49?1.13:timing(h).center-.04))a.push('up'+key)}
+else if(h.cycle>(level===0&&Math.cos(t*2.1)>.49?1.13:timing(h).center-.04)){
+ // One chance to fumble the input per repetition, only while actively being drained.
+ const count=h.sappers||0
+ const chance=Math.min(.75,[.4,.3,.18][level]+.1*(count-1))
+ if(count&&Math.random()<chance)a.push(exerciseKeys[(exerciseKeys.indexOf(key)+1)%exerciseKeys.length])
+ else a.push('up'+key)
+}}
 }else if(!a.length&&!m.latched&&s.ruined){
  if(h.y<.1&&t>b.next){a.push('e');b.next=t+3}
 }else if(!a.length&&!m.latched){let g=stations[b.goal];if(dis(h,g)<1.94){let mark=g.i===0?{x:g.x-.48,z:g.z-.32}:g.i===4?{x:g.x,z:g.z-.35}:g
@@ -1634,10 +1745,14 @@ let x0=h.x,z0=h.z,wasCatching=!!h.casts.shake
 for(let p of [m,...s.kids])p.drinking=false
 updateGrowth(s);wings(h)
 h.burst=Math.max(0,(h.burst||0)-dt);h.impact=Math.max(0,(h.impact||0)-dt)
-const wasUp=h.y>.01&&!h.onRoof,dropSpeedH=h.v
+const wasUp=h.y>0&&!h.onRoof,dropSpeedH=h.v
+// Flight resets the fall origin. A lower rooftop only counts the distance to its surface.
+h.fallTop=(!wasUp||h.air||h.ex>=0)?h.y:Math.max(h.fallTop??h.y,h.y)
 man(s,H);constrain(h,oldH,true,s)
-if(wasUp&&(h.y<=.001||h.onRoof)&&h.ex<0){
- if(h.slamCharge&&!h.air)landingStrike(s,h.slamCharge)
+breakLights(s,oldH)
+if(wasUp&&(h.y===0||h.onRoof)&&h.ex<0){
+ if(!h.air)landingStrike(s,h.fallTop-h.y)
+ h.fallTop=h.y
  h.slamCharge=0
  if(dropSpeedH<-2){
  h.impact=.32;h.weight=clamp(-dropSpeedH/11,.25,1);h.leap=0;h.burst=0
@@ -1646,6 +1761,7 @@ if(wasUp&&(h.y<=.001||h.onRoof)&&h.ex<0){
 }
 gait(h,x0,z0);h.dx=(h.x-x0)/dt;h.dz=(h.z-z0)/dt
 h.slow=h.slow>dt+1e-7?h.slow-dt:0
+if(h.casts.shake?.total===0)finishCatch(s,false)
 h.sapped=0;refreshScoutGaze(s);bug(s,M);walkersTick(s);swarm(s);finishCatch(s,!wasCatching);updateBites(s)
 for(let p of [m,...s.kids])applyImpulse(s,p)
 let flying=[m,...s.kids]
@@ -1695,6 +1811,7 @@ s.events.at(-1).knock=loot[k].tier+1
 }
 if(b.life<=0&&!isDart){leaveWreck(s,b);event(s,'break',b)}}
 s.shots=s.shots.filter(b=>b.life>0);s.kids=s.kids.filter(p=>p.hp>0)
+hatchOverflow(s)
 refreshScoutGaze(s)
 if(t>=s.limit&&!s.train)for(let p of [m,h])p.hp=Math.max(0,p.hp-dt*p.max*.005)
 if(!s.train&&(m.hp<=0||h.hp<=0||t>=s.limit+s.ot)){let d=h.hp/h.max-m.hp/m.max;s.win=Math.abs(d)<.000001?'draw':d>0?'h':'m';if(m.hp<=0)s.kids=[]}
@@ -1702,5 +1819,5 @@ if(s.train&&s.m.hp<=0&&!s.m.respawn)s.m.respawn=.7
 if(s.train&&s.m.respawn>0){s.m.respawn=Math.max(0,s.m.respawn-dt);if(!s.m.respawn)s.m.hp=s.m.max}
 if(s.train){s.r=radii[2];s.zone=2;m.hp=Math.max(1,m.hp);h.hp=Math.max(1,h.hp)}
 }
-return{start,tick,stageReps,ruinStage,repHP,startingHP,spear,capacity,bugEndurance,restWall,stages,ranks,fieldNames,fieldMove,wreckSize,ledge,evolveAthlete,sizeOf,streetNames,introWalker,streetTarget,canSip,introLength,blocks,blockAt,surface,loot,objectBounds,radii,insideGym,doorWidth,doorHeight,childDrain,dropSpeed,cleanSite,biteTarget,growth,build,throwMotion,previewThrow,timing,catchStats,catchCooldown,catchDamage,known,sees,scoutAim,lifterSees,liftCamera,athleteFov,sightRange,scoutFov,childSpeed,slowDuration,slowFactor,frames,rests,liftPose,charge,warmup,finishMotion,equipment,props,throwScale,exerciseKeys,flight,sight,trace,vector,angles,unit,sub,add,muzzle,lockPoint,canBite,clapRange,clapAim,clapContact,walkerClap,blastRadius,drumKind,joint,parts,gym,stations,evo,caps,brood,maxDrops,dist,dis,angle,wrap,lv,point,near,item,ready,required,dir,dt,clamp}
+return{start,tick,predictMove,bonusStep,heavyDrop,stageReps,ruinStage,repHP,startingHP,spear,capacity,dartDamage,childDartDamage,restWall,stages,ranks,fieldNames,fieldMove,wreckSize,ledge,evolveAthlete,sizeOf,streetNames,introWalker,streetTarget,canSip,introLength,blocks,blockAt,surface,loot,objectBounds,radii,insideGym,doorWidth,doorHeight,childDrain,dropSpeed,cleanSite,biteTarget,growth,build,throwMotion,previewThrow,timing,catchStats,shakeDistance,biteRange,known,sees,scoutAim,lifterSees,liftCamera,athleteFov,sightRange,scoutFov,childSpeed,slowDuration,slowFactor,frames,rests,liftPose,charge,warmup,finishMotion,equipment,props,throwScale,exerciseKeys,flight,sight,trace,vector,angles,unit,sub,add,muzzle,lockPoint,canBite,clapRange,clapAim,clapContact,walkerClap,blastRadius,drumKind,joint,parts,gym,stations,evo,caps,brood,maxDrops,dist,dis,angle,wrap,lv,point,near,item,ready,required,dir,dt,clamp}
 })();if(typeof module!=='undefined')module.exports=B;

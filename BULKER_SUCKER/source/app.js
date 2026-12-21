@@ -47,25 +47,25 @@ $('home').addEventListener('click',e=>{if(e.detail>0&&e.target.closest('button')
 click('close',closeDialog);$('shade').onclick=e=>{if(e.target===$('shade'))closeDialog()}
 function help(){
  const pairs=items=>items.map(([key,desc])=>'<div class="binding"><kbd>'+key+'</kbd><span>'+desc+'</span></div>').join('')
- const lifter=pairs([['E','운동 시작 · 종료'],['좌클릭 / C','박수 · 장풍'],['Shift','몸에 붙은 모기 잡기'],['Q','물건 집기 · 길게 눌렀다 놓아 던지기'],['Space','기본 점프 · 스쿼트 10회 후 충전 점프'],['Space ×2','광배 비행 시작 · 취소']])
+ const lifter=pairs([['E','운동 시작 · 종료'],['좌클릭 / C','박수 · 장풍'],['Shift','몸에 붙은 모기 전부 밀쳐내기'],['Q','물건 집기 · 길게 눌렀다 놓아 던지기'],['Space','기본 점프 · 스쿼트 10회 후 충전 점프'],['Space ×2','광배 비행 시작 · 취소']])
  const bug=pairs([['좌클릭','흡혈 시작 · 이탈'],['우클릭','침 발사'],['Space / Shift','상승 · 하강'],['F','벽에 붙기 · 착지 · 다시 날기'],['E','자식모기 생성'],['Q','전술 지도 · 자식모기 CCTV'],['X','즉시 이탈 · 지도에서도 사용 가능']])
  dialog('조작법',`<p class="rules">상대의 혈액을 0으로 만들면 승리합니다. 연장전이 끝나면 남은 혈액 비율로 승부를 가립니다.</p>
  <div class="commonKeys">${pairs([['WASD','이동'],['마우스 / 방향키','시점'],['Esc','메뉴'],['G','훈련장 만렙']])}</div>
  <div class="guide">
  <section><h3>헬창</h3>${lifter}<details><summary>운동과 스킬 성장</summary>
- <p><em>운동</em>　기구를 조준하고 E를 누르세요. 모든 운동에서 표시된 W·A·S·D 키를 미리 누르고 있다가 초록 칸에서 떼세요. 기본 체력은 160입니다. 초록 칸은 GOOD으로 현재 체력과 최대 체력이 6씩, 노란 칸은 PERFECT로 12씩 오릅니다. 키나 타이밍이 틀리면 MISS입니다. 기존에 잃은 체력은 그대로 남습니다. 흡혈 중엔 모기 한 마리당 약 3초마다 판정 구간이 바뀝니다.</p>
+ <p><em>운동</em>　기구를 조준하고 E를 누르세요. 모든 운동에서 표시된 W·A·S·D 키를 미리 누르고 있다가 초록 칸에서 떼세요. 기본 체력은 ${B.startingHP}입니다. 초록 칸은 GOOD으로 현재 체력과 최대 체력이 ${B.repHP}씩, 노란 칸은 PERFECT로 ${B.repHP*2}씩 오릅니다. 키나 타이밍이 틀리면 MISS입니다. 기존에 잃은 체력은 그대로 남습니다. 흡혈 중에는 판정 구간의 중심이 고정되고, 흡혈하는 모기가 많을수록 초록색과 노란색 구간이 좁아집니다. AI 헬창은 흡혈하는 모기가 많을수록 운동 키를 잘못 누를 확률이 높아집니다.</p>
  <p><em>전신 진화</em>　운동 종류에 상관없이 누적 140회까지 20회마다 몸 전체가 커집니다. 네 번째 진화인 누적 80회에 천장과 벽이 차례로 무너집니다. 부위별 능력은 각 10·20·30회에 해금됩니다.</p>
  <p><em>야외 운동</em>　빈손 E는 푸쉬업입니다. 닿을 만큼 낮은 건물에 다가가 정면을 보고 E를 누르면 옥상 모서리로 풀업합니다. Q로 물건을 들고 F는 컬, R은 숄더프레스입니다. 나무나 전봇대를 뽑아 들면 E로 스쿼트를 합니다. 운동 중 E로 중단하고 V로 자세를 확인하세요.</p>
- <p><em>팔</em>　기본 박수 사거리는 1.4m입니다. 팔 운동 10·20·30회마다 장풍 기본 사거리가 8·10·12m로 늘며 시전 시간은 0.13·0.27·0.40초입니다. 키가 커지면 사거리도 함께 늘어납니다. 공격 키를 길게 누르면 이동 중에도 반복 공격합니다.</p>
- <p><em>가슴</em>　벤치프레스 0·10·20·30회에 따라 먼저 붙은 모기부터 최대 1·2·3·4마리를 1.5·1.1·0.7·0.4초 만에 잡습니다. 피해량은 12이며 모두 도망가면 재사용 대기 시간이 생기지 않습니다.</p>
+ <p><em>팔</em>　기본 박수 사거리는 1.4m입니다. 팔 운동 10·20·30회마다 장풍 기본 사거리가 8·10·12m로 늘며 시전 시간은 0.13·0.27·0.40초입니다. 키가 커지면 사거리도 함께 늘어납니다. 장풍은 모기의 이동을 방해하지 않습니다. 공격 키를 길게 누르면 이동 중에도 반복 공격합니다.</p>
+ <p><em>가슴</em>　Shift로 붙은 모기를 전부 털어 최대 ${B.shakeDistance}m 밀어냅니다. 피해는 없습니다. 처음에는 3초간 제자리에서 몸을 털고, 벤치프레스 10회부터 즉시 발동합니다. 20회부터 0.5초, 30회부터 1초 동안 모기를 기절시킵니다. 재사용 대기시간은 0·10·20·30회에 각각 6·6·5·4초입니다.</p>
  <p><em>어깨</em>　처음엔 안전콘과 타이어를 들 수 있습니다. 숄더프레스 10회에 드럼통과 벤치, 20회에 자판기·스쿠터·자동차, 30회에 대형 쓰레기통과 블록이 열립니다. Q를 오래 누를수록 속도·피해·넉백이 커지고, 덤벨 컬 30회부터 직선으로 날아갑니다.</p>
- <p><em>거리 전투</em>　박수·장풍·투척은 행인에게도 피해를 줍니다. 나무·전봇대·벤치는 창처럼 앞으로 던집니다. 던진 물건은 찌그러진 채 남고 다시 집을 수 있습니다. 드럼통은 첫 충돌 시 반경 3.5m 안에 최대 5 피해를 주며 모기와 행인을 밀어냅니다. 충전해도 폭발 피해는 늘지 않습니다.</p>
- <p><em>등과 하체</em>　등 운동 10·20·30회에 비행 시간이 1.5·3·5초로 늘어납니다. 착지하면 게이지가 다시 차고 비행을 멈춰도 잔량은 유지됩니다. Space로 상승하고 Shift로 하강합니다. 처음에는 Space로 기본 점프만 가능합니다. 스쿼트 10회부터 Space를 길게 눌렀다 떼면 충전 점프가 발동합니다. 20% 이상 충전하면 착지할 때 주변의 모기와 행인이 피해를 받습니다. 헬창에게 붙은 모기는 제외됩니다. 위를 보면 더 높이 뜁니다. 운동 중 V로 시점을 전환합니다.</p>
+ <p><em>거리 전투</em>　박수·장풍·투척은 행인에게도 피해를 줍니다. 헬스장을 무너뜨릴 만큼 커지면 걸어서 가로등을 부술 수 있습니다. 나무·전봇대·벤치는 창처럼 앞으로 던집니다. 던진 물건은 찌그러진 채 남고 다시 집을 수 있습니다. 드럼통은 첫 충돌 시 반경 3.5m 안에 최대 5 피해를 주며 모기와 행인을 밀어냅니다. 충전해도 폭발 피해는 늘지 않습니다.</p>
+ <p><em>등과 하체</em>　등 운동 10·20·30회에 비행 시간이 1.5·3·5초로 늘어납니다. 착지하면 게이지가 다시 차고 비행을 멈춰도 잔량은 유지됩니다. Space로 상승하고 Shift로 하강합니다. 처음에는 Space로 기본 점프만 가능합니다. 스쿼트 10회부터 Space를 길게 눌렀다 떼면 충전 점프가 발동합니다. 20% 이상 충전하면 착지할 때 주변의 모기와 행인이 피해를 받습니다. 충전 점프를 해금하기 전에도 ${B.heavyDrop}m 이상 떨어지면 주변에 착지 피해를 줍니다. 낙하 높이에 따라 피해와 범위가 커지며 헬창에게 붙은 모기는 제외됩니다. 위를 보면 더 높이 뜁니다. 운동 중 V로 시점을 전환합니다.</p>
  </details></section>
  <section><h3>모기</h3>${bug}<details><summary>흡혈과 자식모기 지휘</summary>
- <p><em>비행</em>　떠 있는 동안 최대 18초의 비행 게이지가 소모됩니다. F를 누르면 가까운 벽에 붙거나 지면과 옥상에 내려앉습니다. 흡혈 중이나 휴식 중에는 게이지가 차고, 소진하면 자동으로 착지합니다. F나 이동 키로 다시 이륙합니다.</p>
- <p><em>흡혈</em>　2.35m 안에서 행인이나 헬창을 조준하세요. 행인은 혈액이 20이며 흡혈 중 절반 속도로 걷다가 피가 다 떨어지면 쓰러집니다. 헬창은 물린 시간이 길수록 크게 붓습니다. 머리와 목은 어깨로 판정합니다.</p>
- <p><em>진화</em>　누적 흡혈량이 25·65·120에 도달할 때마다 진화합니다. 2단계부터 침을 쏘고 혈액 8을 써서 자식모기를 만들 수 있습니다. 2·3·4단계에서 각각 최대 4·8·16마리까지 지휘할 수 있습니다. 침에 맞은 헬창은 2초간 이동 속도가 55% 감소합니다.</p>
+ <p><em>비행</em>　모기는 시간 제한 없이 날 수 있습니다. F를 누르면 가까운 벽에 붙거나 지면과 옥상에 내려앉습니다. F나 이동 키로 다시 이륙합니다.</p>
+ <p><em>흡혈</em>　${B.biteRange}m 안에서 행인이나 헬창을 조준하세요. 행인은 혈액이 20이며 흡혈 중 절반 속도로 걷다가 피가 다 떨어지면 쓰러집니다. 헬창은 물린 시간이 길수록 크게 붓습니다. 머리와 목은 어깨로 판정합니다.</p>
+ <p><em>진화</em>　누적 흡혈량이 25·65·120에 도달할 때마다 진화합니다. 2단계부터 침을 쏘고 혈액 8을 써서 자식모기를 만들 수 있습니다. 최대 체력을 채우고 남은 흡혈량이 20 쌓일 때마다 자식 모기 1마리가 자동으로 태어납니다. 자식이 전달한 피도 포함됩니다. 단계별 한도는 1·4·8·16마리이며, 한도가 차면 빈자리가 생길 때까지 보류됩니다. 어미의 독침은 ${B.dartDamage}, 자식의 독침은 ${B.childDartDamage}의 피해를 줍니다. 독침에 맞은 헬창은 2초간 이동 속도가 55% 감소합니다.</p>
  <p><em>전술 지도</em>　번호나 원을 눌러 자식을 선택합니다. Shift를 누르면 여러 마리를 선택할 수 있습니다. 헬창을 좌클릭하면 흡혈하고 우클릭하면 침을 쏩니다. 지면을 우클릭하면 이동 후 자동 사격합니다.</p>
  <p><em>CCTV</em>　본체나 자식이 15m 안에서 헬창을 보면 위치가 공유됩니다. CCTV 번호로 시점을 바꾸고 화면을 드래그해 둘러보세요. 자식모기는 15m 안에서 헬창이 보이면 뒤에 있어도 돌아봅니다. 벽과 엄폐물로 완전히 가려지면 추적이 풀립니다.</p>
  </details></section></div>`)
@@ -87,7 +87,7 @@ if(!net&&p.ray){press.ray=p.ray;press.start=p.start;press.hit=p.hit}
 function snapshot(state){
 let {h,m,t}=state
 let sample=p=>({x:p.x,y:p.y,z:p.z,id:p.id,a:p.a,u:p.u,meal:p.meal,approach:p.approach,latched:p.latched})
-return {pre:state.pre,people:state.people.map(sample),h:{...sample(h),ex:h.ex,cycle:h.cycle,offset:h.offset||0,air:h.air,pace:h.pace||0,stride:h.stride||0,advance:h.advance||0,side:h.side||0,motions:{...h.motions}},m:sample(m),shots:state.shots.map(sample),kids:state.kids.map(sample),drops:state.drops.map(sample),t}
+return {pre:state.pre,people:state.people.map(sample),h:{...sample(h),ex:h.ex,cycle:h.cycle,air:h.air,pace:h.pace||0,stride:h.stride||0,advance:h.advance||0,side:h.side||0,motions:{...h.motions}},m:sample(m),shots:state.shots.map(sample),kids:state.kids.map(sample),drops:state.drops.map(sample),t}
 }
 function present(state,f){
 if(prior&&state.pre>0&&prior.pre>=state.pre)return {...state,pre:prior.pre+(state.pre-prior.pre)*f}
@@ -98,7 +98,7 @@ let r={...p}
 for(let key of ['x','y','z'])r[key]=q[key]+(p[key]-q[key])*f
 if(p.meal)r.approach=q.approach+B.wrap(p.approach-q.approach)*f
 if(p.u!=null){r.a=q.a+B.wrap(p.a-q.a)*f;r.u=q.u+(p.u-q.u)*f}
-if(p.ex>=0&&q.ex===p.ex){r.cycle=(q.cycle+((p.cycle-q.cycle+1.5)%1.5)*f)%1.5;r.offset=p.offset||0}
+if(p.ex>=0&&q.ex===p.ex){r.cycle=(q.cycle+((p.cycle-q.cycle+1.5)%1.5)*f)%1.5}
 if(q.air>0&&p.air>0)r.air=q.air+(p.air-q.air)*f
 if(p.casts){
 r.casts={}
@@ -122,7 +122,7 @@ tone(260,.3,'triangle',.65,520);last=performance.now()
 function play(practice=false){unlock();net=null;init(B.start(mode===1?720:180,practice,cfg.level));if(phase==='play')lock()}
 click('play',()=>play());click('practice',()=>play(true))
 function home(){
-if(net){let n=net;net=null;post('leave',{token:n.token}).catch(()=>{})}
+if(net){let n=net;net=null;stopStream(n);post('leave',{token:n.token}).catch(()=>{})}
 phase='home';release();clean();monitor();tac=false;for(let x of ['hud','pause','end','wait','shade'])show(x,false);show('home');$('arena').style.visibility='hidden'
 }
 function pause(){if(phase!=='play'||s.win)return;phase='pause';clean();release();show('pause');html('pauseTitle',net?'대전 메뉴':'일시 정지');html('pauseMsg',net?'친구 대전은 메뉴를 열어도 계속 진행됩니다.':'계속하려면 아래 버튼을 누르세요.')}
@@ -190,6 +190,10 @@ function cameraUI(eyes,s){
 const keys={ArrowLeft:'lookLeft',ArrowRight:'lookRight',ArrowUp:'lookUp',ArrowDown:'lookDown',KeyC:'c',KeyW:'w',KeyA:'a',KeyS:'s',KeyD:'d',KeyE:'e',KeyQ:'q',Space:'space',ShiftLeft:'shift',ShiftRight:'shift'}
 addEventListener('keydown',e=>{
 if(!e.repeat)unlock()
+if(phase==='trailer'){
+ if(e.code==='Escape'||e.code==='Space'){e.preventDefault();if(!e.repeat)e.code==='Escape'?endFilm():pauseFilm()}
+ return
+}
 if(!$('shade').hidden){
  if(e.code==='Escape')closeDialog()
  if(e.code==='Tab'){
@@ -265,7 +269,7 @@ const stages=['탐색자','진화체','군단장','여왕체']
 const icons={
 '박수':'M3 14l3-2 4 6-3 3z M21 14l-3-2-4 6 3 3z M7 12l1-6 4 6 3-6 2 6 M12 2v3 M3 5l2 3 M21 5l-2 3',
 '장풍':'M2 8h10a3 3 0 1 0-3-3 M2 12h17a2.8 2.8 0 1 0-2-4 M4 16h9a3 3 0 1 1-3 3',
-'모기 잡기':'M5 12V6a1.6 1.6 0 013.2 0v5-7a1.6 1.6 0 013.2 0v7-8a1.6 1.6 0 013.2 0v8-6a1.6 1.6 0 013.2 0v9l1-2a1.6 1.6 0 013 1.3l-3.4 6.3Q17 22 14 22H11Q5 21 5 15Z',
+'떨쳐내기':'M5 12V6a1.6 1.6 0 013.2 0v5-7a1.6 1.6 0 013.2 0v7-8a1.6 1.6 0 013.2 0v8-6a1.6 1.6 0 013.2 0v9l1-2a1.6 1.6 0 013 1.3l-3.4 6.3Q17 22 14 22H11Q5 21 5 15Z',
 '집기':'M6 9h12v12H6z M6 13h12 M12 2v7 M8 6l4-4 4 4',
 '투척':'M3 18l6-6 M3 12l3-3 M9 21l3-3 M11 4h9v9h-9z M12 12l7-7',
 '충전 점프':'M12 16V3M6 9l6-6 6 6M3 15l4 3-4 2M21 15l-4 3 4 2M8 21h8',
@@ -293,7 +297,7 @@ function broodPanel(kids){
  }).join('')+'</div>'
 }
 function skill(k,name,cd=0,off=false,lockLabel='잠김'){ 
-let total=({'박수':.8,'장풍':.8,'모기 잡기':B.catchCooldown,'비행':12,'침 발사':2,'자식 생성':4,'최대 수 도달':4})[name]||1
+let total=({'박수':.8,'장풍':.8,'떨쳐내기':B.catchStats(s.h).cooldown,'비행':12,'침 발사':2,'자식 생성':4,'최대 수 도달':4})[name]||1
 return '<div style="--cool:'+Math.round(100*(1-Math.round(cd*10)/(10*total)))+'%" class="skill '+(off||cd>0?'muted':'')+(cd>0?' cool':'')+'"><svg viewBox="0 0 24 24"><path d="'+icons[name==='비행 취소'?'비행':name==='최대 수 도달'?'자식 생성':name]+'"/></svg><b>'+(off?lockLabel:cd>0?cd.toFixed(1)+'초':k)+'</b><span>'+name+'</span></div>'
 }
 let whiteNoise,lastCount=-1,finishAt=0,hapticUntil=0
@@ -307,6 +311,7 @@ n.connect(f);f.connect(a);a.connect(vol);n.start(t);n.stop(t+duration)}
 function impact(e,now){
 switch(e.type){
 case 'clap':noise(.14,4800,520,1.9);noise(.12,1750,160,.67,.027);tone(145,.16,'sine',1.18,42);if(e.level){noise(.31,3100,180,1.14);tone(165,.24,'triangle',.58,48)}break
+case 'lampBreak':noise(.22,5700,470,.96);tone(590,.21,'triangle',.33,130);noise(.32,2200,125,.52,.09);break
 case 'blast':noise(.47,2100,70,1.45);noise(.31,460,80,.8,.06);tone(112,.41,'sine',1.55,30);break
 case 'walkerHit':tone(165,.14,'triangle',.44,62);break
 case 'break':case 'hit':case 'sting':noise(.26,3100,140,.89);tone(178,.27,'triangle',.91,38);break
@@ -371,17 +376,16 @@ if(s.pre>0)introHUD(s)
 let meal=!H&&(m.meal||m.seek),civilian=meal?s.people[meal-1]:B.streetTarget(s,v)
 let sipping=!H&&!!(m.latched||m.meal),close=!H&&B.canSip(s,v)
 show('bulkStage',H&&!countdown)
-const endurance=H?B.capacity(h):B.bugEndurance,remaining=Math.min(endurance,p.energy||0)
-const resting=H?!h.air&&(h.y<.01||h.onRoof):m.perch||sipping
-const status=H?h.air?'광배 비행':!endurance?'등 운동 10회에 해금':resting&&remaining<endurance?'지상 충전':'광배 비행':sipping?'흡혈 중 충전':m.perch?m.perch.floor?'착지 휴식':'벽에 붙어 휴식':m.descent?'착지 중':'비행'
-show('endurance',!countdown&&!s.win)
-$('endurance').className=H?'human':'bug'
-$('endurance').classList.toggle('low',!!endurance&&!resting&&remaining<endurance*.22)
-$('endurance').classList.toggle('rest',!!resting&&remaining<endurance)
-$('wingLabel').textContent=status
-$('wingTime').textContent=endurance?remaining.toFixed(1)+' / '+endurance+'초':'비행 잠김'
-$('wingFill').style.transform='scaleX('+(endurance?remaining/endurance:0)+')'
+show('endurance',H&&!countdown&&!s.win)
 if(H){
+ const endurance=B.capacity(h),remaining=Math.min(endurance,h.energy||0)
+ const resting=!h.air&&(h.y<.01||h.onRoof)
+ $('endurance').className='human'
+ $('endurance').classList.toggle('low',!!endurance&&!resting&&remaining<endurance*.22)
+ $('endurance').classList.toggle('rest',!!resting&&remaining<endurance)
+ $('wingLabel').textContent=!endurance?'등 운동 10회에 해금':resting&&remaining<endurance?'지상 충전':'광배 비행'
+ $('wingTime').textContent=endurance?remaining.toFixed(1)+' / '+endurance+'초':'비행 잠김'
+ $('wingFill').style.transform='scaleX('+(endurance?remaining/endurance:0)+')'
  const cap=h.stage>=B.stages.length-1,goal=(h.stage+1)*B.stageReps
  html('bulkStage','<div><strong>'+B.ranks[h.stage]+'</strong><span>키 '+(1.95*B.sizeOf(h)+1e-6).toFixed(1)+' m</span></div><i style="--fill:'+(cap?100:h.total%B.stageReps*100/B.stageReps)+'%"></i><div><span>누적 '+h.total+'회</span><small>'+(cap?'최종 진화':goal+'회 · '+(goal===B.stageReps*B.ruinStage?'헬스장 붕괴':B.ranks[h.stage+1]))+'</small></div>')
 }
@@ -393,8 +397,8 @@ $('cross').classList.toggle('hot',H?inClap&&!h.cd.clap||a>=0||!!item:close||bite
 if(H){
 html('progress',B.parts.map((n,i)=>'<div class="prow"><span class="'+(h.welts[i]>.025?'swollen':'')+'">'+n+(h.loss[i]>=12?' <em>−'+Math.min(3,Math.floor(h.loss[i]/12))*10+'%</em>':'')+'</span><span class="pips">'+[1,2,3].map(j=>'<i class="'+(B.lv(h.rep[i])>=j?'on':'')+'"></i>').join('')+'</span><span>'+h.rep[i]+'회</span></div>').join('')+'<div style="border-top:1px solid #ffffff40;padding-top:.6vmin;color:var(--ice)">'+(evolved?'장풍 사거리　'+Number(B.clapRange(h).toFixed(2))+'m':'장풍 진화　'+h.rep[0]+' / 10회')+'</div>')
 let caught=h.casts.shake,grab=B.catchStats(h),attached=Number(m.latched)+s.kids.filter(k=>k.latched).length
-html('skills',skill('좌클릭 / C',attackName,h.cd.clap)+skill('Shift　'+grab.limit+'마리','모기 잡기',h.cd.shake)+skill('Q',h.held<0?'집기':'투척')+skill(h.jump?Math.round(h.jump*100)+'%':'Space 길게','충전 점프',0,!B.lv(h.rep[4]),'하체 '+h.rep[4]+'/10')+skill(h.air>0?h.air.toFixed(1)+'초':'Space ×2',h.air>0?'비행 취소':'비행',0,B.lv(h.rep[3])<1))
-let defend=caught?'흡혈 중 '+attached+'마리　·　'+caught.ids.length+'마리 잡는 중':h.cd.shake?'흡혈 중 '+attached+'마리　·　잡기 대기 '+h.cd.shake.toFixed(1)+'초':'<kbd>Shift</kbd> '+Math.min(grab.limit,attached)+'마리 잡기　·　'+grab.seconds.toFixed(1)+'초'
+html('skills',skill('좌클릭 / C',attackName,h.cd.clap)+skill(grab.ticks?'Shift　3초':'Shift　즉시','떨쳐내기',h.cd.shake)+skill('Q',h.held<0?'집기':'투척')+skill(h.jump?Math.round(h.jump*100)+'%':'Space 길게','충전 점프',0,!B.lv(h.rep[4]),'하체 '+h.rep[4]+'/10')+skill(h.air>0?h.air.toFixed(1)+'초':'Space ×2',h.air>0?'비행 취소':'비행',0,B.lv(h.rep[3])<1))
+let defend=caught?'제자리에서 몸 터는 중　·　'+attached+'마리':h.cd.shake?'흡혈 중 '+attached+'마리　·　떨쳐내기 대기 '+h.cd.shake.toFixed(1)+'초':'<kbd>Shift</kbd> 전부 밀쳐내기　·　'+(grab.ticks?'제자리 3초':grab.stun?'즉시 기절 '+grab.stun+'초':'즉시')
 let prompt=bitten?defend:ex?'<kbd>E</kbd> 운동 중단':h.jump?'충전 점프　'+Math.round(h.jump*100)+'%　·　'+(h.jump>=.2?'착지 공격 준비 완료':'20%부터 착지 공격'):inClap&&!h.cd.clap?'<kbd>좌클릭</kbd> '+attackName+'!':h.held>=0?B.loot[s.objects[h.held].k].name+(s.objects[h.held].k===B.drumKind?' · 충돌 시 폭발':'')+'　<kbd>Q</kbd> 길게 눌러 충전 후 놓기':''
 if(!prompt&&!bitten&&t<12&&h.air<=0&&!training)prompt='기구를 조준하고 <kbd>E</kbd> 운동 시작'
 if(!ex&&!bitten&&h.held<0&&!h.casts.clap&&s.collapse==null){
@@ -422,7 +426,7 @@ if(ex&&!bitten)prompt='<kbd>E</kbd> 중단　<kbd>V</kbd> '+(observe?'1인칭':'
 html('prompt',!bitten&&(h.casts.clap||h.casts.throw)?'':prompt)
 if(ex){let i=B.stations[h.ex].i,req=B.required(h),target=B.timing(h),zone=target.green*200/1.5,center=target.center*100/1.5
 $('rail').style.setProperty('--goal',center+'%');$('rail').classList.toggle('drained',h.sapped>0)
-html('combo',(h.sapped>0?'<strong>흡혈 '+(h.sappers||1)+'마리 · 3초마다 이동</strong>':'연속 성공 '+h.combo+'회')+'　·　GOOD +6　·　PERFECT +12');html('exercise',(h.field?.name||B.gym[i])+'　'+h.rep[i]+'회 · V 시점');$('zone').style.cssText='left:'+(center-zone/2)+'%;width:'+zone+'%;'+(cfg.assist?'background:repeating-linear-gradient(45deg,#ffd836 0 6px,#4a3b10 6px 9px)':'')
+html('combo',(h.sappers?'<strong>흡혈 '+h.sappers+'마리 · 판정 폭 −'+Math.round(target.pressure*100)+'%</strong>':'연속 성공 '+h.combo+'회')+'　·　GOOD +'+B.repHP+'　·　PERFECT +'+B.repHP*2);html('exercise',(h.field?.name||B.gym[i])+'　'+h.rep[i]+'회 · V 시점');$('zone').style.cssText='left:'+(center-zone/2)+'%;width:'+zone+'%;'+(cfg.assist?'background:repeating-linear-gradient(45deg,#ffd836 0 6px,#4a3b10 6px 9px)':'')
 $('needle').style.left=100*h.cycle/1.5+'%'
 let verb=h.hold?'떼기':'누르고 대기'
 let ready=B.ready(h),current=h.attempt?h.nextKey:req
@@ -431,17 +435,18 @@ $('timing').classList.toggle('holding',!!h.hold&&!h.attempt);$('timing').classLi
 html('cue','<span>'+title+'</span><b class="keycap'+(ready&&!h.attempt?' active':'')+'">'+current.toUpperCase()+'</b><span>'+(h.attempt?'누르고 대기':verb)+'</span>')
 if(!prepared&&B.ready(h)){tone(780,.065);prepared=true}if(h.cycle<.4)prepared=false}
 }else{
-let next=B.evo[m.l+1]
-html('progress','<div class="prow"><em>'+['I','II','III','IV'][m.l]+'　'+stages[m.l]+'</em><b>'+Math.floor(m.blood)+(next?' / '+next:'')+'</b></div><div class="bar"><i style="width:'+(next?100*m.blood/next:100)+'%"></i></div><div class="prow">'+(civilian?'흡혈 대상':'흡혈 부위')+'　<em>'+(civilian?civilian.name:B.parts[part]||'조준 중')+'</em></div><div class="prow">자식 모기　'+s.kids.length+' / '+B.brood[m.l]+'</div>'+broodPanel(s.kids))
+let next=B.evo[m.l+1],extra=Math.floor((m.overflow||0)+1e-8),waiting=Math.floor(extra/B.bonusStep)
+let bonus='<div class="prow">추가 흡혈<em>'+extra%B.bonusStep+' / '+B.bonusStep+(waiting?' · 대기 '+waiting:'')+'</em></div>'
+html('progress','<div class="prow"><em>'+['I','II','III','IV'][m.l]+'　'+stages[m.l]+'</em><b>'+Math.floor(m.blood+1e-8)+(next?' / '+next:'')+'</b></div><div class="bar"><i style="width:'+(next?100*m.blood/next:100)+'%"></i></div><div class="prow">'+(civilian?'흡혈 대상':'흡혈 부위')+'　<em>'+(civilian?civilian.name:B.parts[part]||'조준 중')+'</em></div><div class="prow">자식 모기　'+s.kids.length+' / '+B.brood[m.l]+'</div>'+bonus+broodPanel(s.kids))
 html('skills',skill('좌클릭',sipping?'이탈':'흡혈')+skill('우클릭','침 발사',m.cd.dart,!m.l)+skill('E',m.l&&s.kids.length>=B.brood[m.l]?'최대 수 도달':'자식 생성',m.cd.birth,!m.l)+skill('Q','전술 지도'))
-html('prompt',h.casts.shake?.ids.includes(0)?'':m.stun?'기절　'+m.stun.toFixed(1)+'초':civilian?(m.meal?civilian.name+' 흡혈 중　·　<kbd>좌클릭</kbd> 이탈':m.seek?civilian.name+' 접근 중':close?'<kbd>좌클릭</kbd> '+civilian.name+' 흡혈':civilian.name+'　·　'+B.dist(m,v.hit.point).toFixed(1)+' m'):m.latched?B.parts[m.part]+' 흡혈 중　+'+[4,4,5,6][m.l]+'/초　·　<kbd>좌클릭</kbd> 이탈':m.dive>0?B.parts[part]+' 접근 중':m.spawn>0?'자식 생성　'+m.spawn.toFixed(1)+'초':bite?'<kbd>좌클릭</kbd> '+B.parts[part]+' 흡혈':reach>=2.35?!m.l&&!B.insideGym(m,s)?'행인에게 접근해 <kbd>좌클릭</kbd> 흡혈':'헬창에게 접근　'+reach.toFixed(1)+' m':'십자선을 헬창에게 맞추세요')
+html('prompt',h.casts.shake?.ids.includes(0)?'':m.stun?'기절　'+m.stun.toFixed(1)+'초':civilian?(m.meal?civilian.name+' 흡혈 중　·　<kbd>좌클릭</kbd> 이탈':m.seek?civilian.name+' 접근 중':close?'<kbd>좌클릭</kbd> '+civilian.name+' 흡혈':civilian.name+'　·　'+B.dist(m,v.hit.point).toFixed(1)+' m'):m.latched?B.parts[m.part]+' 흡혈 중　+'+[4,4,5,6][m.l]+'/초　·　<kbd>좌클릭</kbd> 이탈':m.dive>0?B.parts[part]+' 접근 중':m.spawn>0?'자식 생성　'+m.spawn.toFixed(1)+'초':bite?'<kbd>좌클릭</kbd> '+B.parts[part]+' 흡혈':reach>B.biteRange?!m.l&&!B.insideGym(m,s)?'행인에게 접근해 <kbd>좌클릭</kbd> 흡혈':'헬창에게 접근　'+reach.toFixed(1)+' m':'십자선을 헬창에게 맞추세요')
 }
 let danger=h.casts.shake,alert=!H&&!!danger&&!s.win,threatened=alert&&danger.ids.includes(0)
 if(alert&&$('threat').hidden){tone(threatened?790:520,.13,'triangle',.6,290);tone(530,.12,'triangle',.4,220,.14)}
 show('threat',alert);$('threat').classList.toggle('direct',threatened)
 $('casting').classList.toggle('danger',alert);$('casting').classList.toggle('direct',threatened)
 $('casting').classList.toggle('mapped',tac)
-let labels={clap:attackName,throw:'투척',dart:'침 발사',bite:'흡혈',shake:'모기 잡기'}
+let labels={clap:attackName,throw:'투척',dart:'침 발사',bite:'흡혈',shake:'떨쳐내기'}
 let bars=Object.keys(p.casts).filter(k=>labels[k])
 if(alert)bars.push('shake')
 show('casting',!ex&&(!tac||alert)&&bars.length>0)
@@ -449,19 +454,19 @@ $('casting').classList.toggle('grabbing',bars.includes('shake'))
 $('casting').classList.toggle('throwing',bars.includes('throw'))
 html('casting',bars.map(k=>{
  let grab=k==='shake',owner=grab?h:p,secs=grab?Math.max(.1,Math.ceil(danger.left*B.dt*10)/10).toFixed(1):''
- let title=grab?'모기 잡기　'+secs+'초':labels[k]+' 준비'
+ let title=grab?'떨쳐내기　'+secs+'초':labels[k]+' 준비'
  if(k==='throw'){
   let pct=Math.round(B.charge(h,k)*100)
   title='<strong>'+(h.casts.throw.released?'투척 준비':pct===100?'최대 충전':(B.spear(s.objects[h.held]?.k)?'창 던지기 ':'투척 ')+pct+'%')+'</strong><small>'+(B.lv(h.rep[0])===3?'직선':'포물선')+(h.casts.throw.released?'':'　·　Q 떼기')+'</small>'
  }
  if(grab&&alert){
-  let n=danger.ids.length-Number(threatened)
-  title='<strong><em>!</em> '+(threatened?'잡기 위험':'자식 모기 위험')+'　'+secs+'초</strong><small>'+(threatened?(tac?'X 키로 즉시 이탈':'좌클릭 이탈　/　X 키')+(n?'　·　자식 '+n+'마리':''):'자식 '+n+'마리 조준 중　·　'+(tac?'이동 명령':'Q 전술 지도'))+'</small>'
+  let n=s.kids.filter(p=>p.latched).length
+  title='<strong><em>!</em> '+(threatened?'밀쳐내기 임박':'자식 모기 이탈 임박')+'　'+secs+'초</strong><small>'+(threatened?(tac?'X 키로 즉시 이탈':'좌클릭 이탈　/　X 키')+(n?'　·　자식 '+n+'마리':''):'붙은 모기 전부 이탈'+(n?'　·　자식 '+n+'마리':''))+'</small>'
  }
  return '<div'+(grab?' class="catchBar"':'')+'><span>'+title+'</span><i><b style="width:'+Math.round((grab&&alert?1-B.charge(owner,k):B.charge(owner,k))*100)+'%"></b></i></div>'
 }).join(''))
 $('hud').classList.toggle('lifting',ex);show('timing',ex);show('cross',!ex&&!tac&&!sipping)
-html('corner',(training?'<kbd>G</kbd> 스킬 만렙 체험<br>':'')+(H&&h.air<=0?'<kbd>Space</kbd> 점프'+(B.lv(h.rep[3])?'　<kbd>두 번</kbd> 비행':''):'<kbd>Space</kbd> 상승　<kbd>Shift</kbd> 하강'+(H?'<br><kbd>Space ×2</kbd> 비행 취소':'<br><kbd>F</kbd> '+(m.perch?'이륙':m.descent?m.energy<.45?'자동 착지':'착지 취소':B.restWall(s,m)?'벽에 붙기':'내려앉기')))+'<br><kbd>Esc</kbd> 메뉴')
+html('corner',(training?'<kbd>G</kbd> 스킬 만렙 체험<br>':'')+(H&&h.air<=0?'<kbd>Space</kbd> 점프'+(B.lv(h.rep[3])?'　<kbd>두 번</kbd> 비행':''):'<kbd>Space</kbd> 상승　<kbd>Shift</kbd> 하강'+(H?'<br><kbd>Space ×2</kbd> 비행 취소':'<br><kbd>F</kbd> '+(m.perch?'이륙':m.descent?'착지 취소':B.restWall(s,m)?'벽에 붙기':'내려앉기')))+'<br><kbd>Esc</kbd> 메뉴')
 let bad=h.welts.map((v,i)=>v>.025?B.parts[i]:'').filter(Boolean)
 let flow=new Set([...s.kids.filter(p=>p.sipping).map(p=>p.id),...s.drops.map(d=>d.source),...Object.keys(m.inbox).map(Number)]).size
 html('condition',(h.slow>0?'<b class="chill">'+(H?'':'헬창 ')+'이동 속도 −55%　'+h.slow.toFixed(1)+'초</b>':'')+(H&&bad.length?'<b>물린 부위　'+bad.join(' · ')+'</b>':'')+(!H&&flow?'<b>자식 '+flow+'마리　혈액 전달 중</b>':''))
@@ -478,12 +483,15 @@ if(H&&e.grade){
  gradeFeedback(e,now)
  if(e.milestone)notify(e.milestone,now)
 }
-if(e.txt&&(['area','evolve','out','bulk','collapse','ruin'].includes(e.type)||H&&['gym','pickup','land','shake','escape'].includes(e.type)||!H&&['egg','born','bite','drained'].includes(e.type)))notify(e.txt,now)
+if(e.txt&&(['area','evolve','out','bulk','collapse','ruin'].includes(e.type)||H&&['gym','pickup','land','shake','escape'].includes(e.type)||!H&&['egg','born','bite','drained','shake'].includes(e.type)))notify(e.txt,now)
 if(e.type==='collapse'||e.type==='ruin'){noise(.91,1800,54,1.6);tone(92,.87,'triangle',1,23)}
 if(['bulk','rep','evolve','born'].includes(e.type)){tone(440,.15);tone(720,.22,'sine',.55,880,.09)}
 if(e.type==='slam'){noise(.35,1200,45,.85);tone(128,.34,'triangle',.85,26)}
 if(e.type==='launch'||e.type==='touchdown'){let vol=role==='h'?.56:.41/(1+B.dis(s.h,s.m)*.3);noise(.22,1050,65,vol);tone(e.type==='launch'?88:110,.21,'triangle',vol,e.type==='launch'?250:36)}
-if(e.type==='miss')tone(120,.15,'triangle',.5,65)
+if(e.type==='miss'){
+ tone(120,.15,'triangle',.5,65)
+ if(!H&&h.cpu&&h.sappers>0)notify('흡혈 방해 · 헬창 MISS',now)
+}
 }
 if(now>gradeUntil||s.win)show('judgement',false)
 if(now>noticeUntil)html('notice','');if(now>hapticUntil&&$('impact').textContent)$('impact').textContent=''
@@ -670,6 +678,7 @@ commanded=true;cmd={ids:selection,mode:e.button===2?(enemy?'fire':'post'):(enemy
 let lastFlap=-1
 function frame(now){
 let delta=Math.min(.15,Math.max(0,(now-last)/1000));last=now
+if(phase==='trailer')filmFrame(delta)
 if(phase==='play'){
 $('arena').style.visibility='visible'
 if(canLook()){
@@ -688,13 +697,14 @@ mouseYaw*=1-f;mousePitch*=1-f
 if(Math.abs(mouseYaw)<.00001){yaw+=mouseYaw;mouseYaw=0}
 if(Math.abs(mousePitch)<.00001){pitch=clamp(pitch+mousePitch,-1.4,1.4);mousePitch=0}
 }
+if(net?.ready)sendControls(net,performance.now())
 if(!net){acc+=delta;while(acc>=B.dt){prior=snapshot(s);let I=consume(),dummy={a:[],k:{}},bot=training?dummy:null;B.tick(s,role==='h'?I:bot,role==='m'?I:bot);acc-=B.dt}}
 if(s.h.air>0){let wingBeat=Math.floor((B.flight(s.h).phase+.25)/(2*Math.PI));if(wingBeat!==lastFlap){lastFlap=wingBeat;noise(.19,1280,160,role==='h'?.52:.44/(1+B.dis(s.h,s.m)*.42))}}else lastFlap=-1
 if(s.win&&!finishAt)finishAt=now+(cfg.steady?100:490)
 if(s.win&&now>=finishAt)finish()
 else{
-let f=net?clamp((now-arrived)/Math.max(B.dt*1000,(s.t-(prior?.t??s.t))*1000),0,1):acc/B.dt
-let display=s.win?B.finishMotion(s,clamp((now-finishAt+(cfg.steady?100:490))/1000,0,.49)):present(s,f),view=B.sight(display,role,yaw,pitch)
+let f=acc/B.dt
+let display=s.win?B.finishMotion(s,clamp((now-finishAt+(cfg.steady?100:490))/1000,0,.49)):net?networkView(net,now,delta):present(s,f),view=B.sight(display,role,yaw,pitch)
 shown={yaw,pitch,ray:view.ray,start:view.start,hit:view.hit}
 if(s.h.ex<0)observe=false;view.observe=role==='h'&&observe
 if(tac){updateCamera();view.monitor=cameraId}
@@ -722,16 +732,143 @@ if(online()&&/^#room=\d{4}$/.test(location.hash))friends()
 async function join(code){
 closeDialog();unlock();phase='wait';show('copyRoom',false);html('copyRoom','초대 링크 복사');show('wait');show('home',false);html('waitText','방 '+(code==='quick'?'자동 매칭':code)+'　·　'+nameOf(role)+' 선택');html('waitTitle','친구를 기다리는 중')
 try{let r=await post('join',{role,code,duration:mode===1?720:180});if(phase!=='wait'){if(r.token)post('leave',{token:r.token}).catch(()=>{});return}
-if(r.error)throw Error(r.error);net={...r,code};role=r.role;choose(role);show('copyRoom',code!=='quick');poll(net)}
+if(r.error)throw Error(r.error);net={...r,code,seq:0,ack:0,lag:30,sent:-Infinity,history:[],samples:[],jitter:0};role=r.role;choose(role);show('copyRoom',code!=='quick');startStream(net)}
 catch(e){home();dialog('입장 실패','<p>방이 가득 찼거나 서버에 연결할 수 없습니다. 방 번호와 서버 상태를 확인하세요.</p>')}}
+// Copy only changed branches. Old samples remain immutable for interpolation.
+function mergeFrame(base,patch){
+ if(!patch||typeof patch!=='object'||Array.isArray(patch))return patch
+ let out=Array.isArray(base)?base.slice():{...base}
+ for(let k of Object.keys(patch)){
+  if(k==='__proto__'||k==='constructor'||k==='prototype')continue
+  if(patch[k]?.$delete)delete out[k]
+  else out[k]=mergeFrame(base?.[k],patch[k])
+ }
+ return out
+}
+function stopStream(n){
+ clearInterval(n.timer);clearTimeout(n.deadline)
+ const ws=n.socket;n.socket=null;n.ready=false;ws?.close()
+}
+function startStream(n){
+ if(!n.stream)return poll(n)
+ let ws
+ const fallback=()=>{
+  if(net!==n||n.socket!==ws)return
+  stopStream(n);n.history=[];n.samples=[];n.pred=null
+  if(phase==='wait'||!s?.win)poll(n)
+ }
+ try{ws=n.socket=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/live')}
+ catch{return poll(n)}
+ n.deadline=setTimeout(fallback,3500)
+ ws.onclose=fallback
+ ws.onopen=()=>{if(n.socket===ws)ws.send(JSON.stringify({token:n.token}))}
+ ws.onmessage=e=>{
+  if(net!==n||n.socket!==ws)return
+  try{
+   const msg=JSON.parse(e.data),now=performance.now()
+   if(msg.ready){
+    clearTimeout(n.deadline);n.ready=true;n.receive=now
+    n.timer=setInterval(()=>{
+     if(n.socket!==ws)return
+     if((phase==='play'||phase==='pause')&&performance.now()-n.receive>2200)return fallback()
+     sendControls(n,performance.now())
+    },50)
+    sendControls(n,now);return
+   }
+   if(!msg.s&&(!msg.d||msg.v!==n.ver+1))return fallback()
+   n.receive=now;n.ver=msg.v
+   n.base=msg.s||mergeFrame(n.base,msg.d)
+   if(msg.ack>n.ack){
+    n.ack=msg.ack
+    const item=n.history.find(x=>x.seq===msg.ack)
+    if(item)n.lag=.75*n.lag+.25*clamp(now-item.at-16,0,180)
+    n.history=n.history.filter(x=>x.seq>=msg.ack)
+   }
+   acceptState(n,n.base,now)
+  }catch(error){console.error(error);fallback()}
+ }
+}
+function sendControls(n,now){
+ const ws=n.socket
+ if(!n.ready||ws?.readyState!==1||ws.bufferedAmount>8192||phase==='end')return
+ const active=phase==='play',sig=active?[yaw,pitch,...Object.keys(held).filter(k=>held[k])].join('|'):phase
+ const elapsed=now-n.sent
+ if(!acts.length&&!cmd&&!press&&sig===n.sig&&elapsed<(active?45:220))return
+ if(sig!==n.sig&&elapsed<8&&!acts.length&&!cmd&&!press)return
+ const input=active?consume():{k:{},a:['cancelQ']}
+ n.sent=now;n.sig=sig
+ const seq=++n.seq
+ n.history.push({at:now,seq,k:input.k,yaw:input.yaw??yaw})
+ if(n.history.length>60)n.history.shift()
+ ws.send(JSON.stringify({input,seq}))
+}
+function acceptState(n,state,now){
+ if(phase==='wait'){
+  init(state);if(net!==n)return
+  notify('클릭하여 마우스 조준 시작',now)
+ }else if(state.t===s.t&&state.pre===s.pre&&!state.win)return
+ const stamp=(state.t-state.pre)*1000,buf=n.samples
+ const prev=buf.at(-1)
+ if(prev){
+  n.jitter=.9*n.jitter+.1*Math.abs(now-arrived-(stamp-prev.stamp))
+  if(stamp-prev.stamp>210||now-arrived>300){buf.length=0;n.pred=null}
+ }
+ s=state;arrived=now
+ buf.push({state,stamp,sample:snapshot(s)})
+ if(buf.length>10)buf.shift()
+ if(s.win){stopStream(n);if(phase==='pause')finish()}
+}
+function networkView(n,now,delta){
+ const buf=n.samples
+ if(!buf.length)return s
+ const age=Math.max(0,now-arrived),lastSample=buf.at(-1)
+ const delay=clamp((n.ready?38:54)+1.35*n.jitter,38,115)
+ const target=n.cursor=Math.min(lastSample.stamp,Math.max(n.cursor??-Infinity,lastSample.stamp+age-delay))
+ let i=0
+ while(i<buf.length-1&&buf[i+1].stamp<=target)i++
+ let a=buf[i],b=buf[i+1],out=a.state
+ if(b){prior=a.sample;out=present(b.state,clamp((target-a.stamp)/(b.stamp-a.stamp),0,1))}
+ if(s.pre>0||s.win)return out
+ const player=s[role]
+ if(role==='h'&&player.ex>=0){
+  n.pred=null
+  return {...out,h:{...player,cycle:(player.cycle+Math.min(100,age+n.lag)/1000)%1.5}}
+ }
+ // Estimate only free movement, reconciling against the latest server position.
+ // Replay recent input changes so a release or a reversal takes effect immediately.
+ const move=(p,k,angle,ms)=>B.predictMove(s,role,p,k,angle,ms/1000)
+ let predicted=move(n.pred||player,held,yaw,Math.min(50,delta*1000))
+ if(!predicted||age>240){n.pred=null;return {...out,[role]:player}}
+ let at=now-Math.min(155,age+n.lag*.5),goal=player,keys=n.history[0]
+ for(const entry of n.history){
+  if(entry.at>at&&keys){goal=move(goal,keys.k,keys.yaw,entry.at-at);at=entry.at}
+  keys=entry
+ }
+ goal=move(goal,keys?.k||held,keys?.yaw??yaw,Math.max(0,now-at))
+ let error=B.dist(predicted,goal)
+ if(error>1.5)predicted=goal
+ else{
+  const f=1-Math.exp(-delta*(error>.45?19:8))
+  for(const k of ['x','y','z'])predicted[k]+=(goal[k]-predicted[k])*f
+ }
+ n.pred=predicted
+ return {...out,[role]:{...player,...predicted}}
+}
 async function poll(n){
-if(net!==n)return
-try{let r=await post('step',{token:n.token,input:phase==='play'?consume():{k:{},a:['cancelQ']}})
-if(net!==n)return
-if(r.error){home();dialog('연결 종료','<p>방이 닫혔습니다. 다시 입장하세요.</p>');return}
-if(r.s){if(phase==='wait'){init(r.s);notify('클릭하여 마우스 조준 시작',performance.now())}else{if(r.s.t>s.t||r.s.pre!==s.pre){prior=snapshot(s);arrived=performance.now()}s=r.s}
-if(s.win){if(phase==='pause')finish();return}}
-n.lost=0}
-catch{if(net!==n)return;n.lost=n.lost||performance.now();if(performance.now()-n.lost>30000){home();dialog('연결 종료','<p>서버와 연결이 끊겼습니다.</p>');return}
-if(phase==='play')notify('서버 재연결 중',performance.now())}
-if(net===n)setTimeout(()=>poll(n),phase==='wait'?290:12)}
+ if(net!==n)return
+ try{
+  const started=performance.now(),r=await post('step',{token:n.token,input:phase==='play'?consume():{k:{},a:['cancelQ']}})
+  if(net!==n)return
+  if(r.error){home();dialog('연결 종료','<p>방이 닫혔습니다. 다시 입장하세요.</p>');return}
+  const now=performance.now()
+  n.lag=.75*n.lag+.25*Math.min(180,now-started)
+  if(r.s){acceptState(n,r.s,now);if(r.s.win)return}
+  n.lost=0
+ }catch{
+  if(net!==n)return
+  n.lost=n.lost||performance.now()
+  if(performance.now()-n.lost>30000){home();dialog('연결 종료','<p>서버와 연결이 끊겼습니다.</p>');return}
+  if(phase==='play')notify('서버 재연결 중',performance.now())
+ }
+ if(net===n)setTimeout(()=>poll(n),phase==='wait'?250:n.lost?350:8)
+}

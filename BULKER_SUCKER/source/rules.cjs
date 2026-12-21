@@ -39,18 +39,19 @@ while(h.cycle<.8)tick()
 tick(action('up'+k));assert.equal(h.rep[i],j+1)
 }
 assert.equal(new Set(drawn.slice(0,4)).size,4);assert.ok(drawn.every(k=>['w','a','s','d'].includes(k)))
-assert.equal(h.hp,h.max);assert.equal(h.max,220+6*h.perfect);assert.equal(B.lv(h.rep[i]),1);tick(action('e'));assert.equal(h.ex,-1)
+assert.equal(h.hp,h.max);assert.equal(h.max,200+5*(10+h.perfect));assert.equal(B.lv(h.rep[i]),1);tick(action('e'));assert.equal(h.ex,-1)
 }
 console.log('All five exercises, hold and alternate inputs, growth and cancellation passed')
 fresh();Object.assign(s.m,{z:5,y:1.4});tick(aimInput(aimAt(s,'h',s.m),'left'));assert.equal(s.win,'h');tick();assert.equal(s.m.hp,0)
-fresh();s.h.hp=s.h.max=280;s.m.latched=true;for(let j=0;j<900;j++)tick()
-assert.equal(s.m.l,3);assert.equal(s.m.max,60);assert.equal(s.m.hp,60);assert.ok(s.m.blood>120)
+fresh();s.h.hp=s.h.max=1000;s.m.latched=true;for(let j=0;j<900;j++)tick()
+assert.equal(s.m.l,3);assert.equal(s.m.max,60);assert.equal(s.m.hp,60);assert.ok(s.m.blood>120);assert.ok(s.kids.length>=6)
+fresh();Object.assign(s.m,{l:3,blood:120,max:60,hp:60,latched:true});s.h.loss[1]=36
 tick(idle,action('e'));for(let i=0;i<62;i++)tick();assert.equal(s.kids.length,1)
 let kid=s.kids[0];tick(idle,{...idle,cmd:{ids:[kid.id],mode:'go',x:5,z:3}});assert.equal(kid.mode,'go')
-s.h.rep[1]=20;tick(action('shift'));assert.ok(s.m.latched);assert.equal(waitCast('h','shake'),21);assert.equal(s.m.hp,48);assert.equal(s.m.latched,false);assert.ok(Math.abs(s.m.stun-1.05)<.001);assert.equal(kid.stun,0)
+s.h.rep[1]=20;tick(action('shift'));assert.ok(!s.m.latched&&!s.h.casts.shake);assert.equal(s.m.hp,60);almost(s.m.stun,.5);assert.equal(kid.stun,0)
 console.log('Clap, death, evolution, spawning, orders and selective resistance passed')
 fresh();s.t=239.99;tick();assert.equal(s.zone,1);s.t=479.99;tick();assert.equal(s.zone,2)
-s.t=719.99;s.h.z=0;s.m.z=0;for(let i=0;i<3610;i++)tick();assert.equal(s.win,'draw');assert.ok(Math.abs(s.h.hp-64)<.03)
+s.t=719.99;s.h.z=0;s.m.z=0;for(let i=0;i<3610;i++)tick();assert.equal(s.win,'draw');assert.ok(Math.abs(s.h.hp-80)<.05)
 fresh();s.h.hp=s.m.hp=0;tick();assert.equal(s.win,'draw')
 for(let [reps,range,damage] of [[0,1.4,0],[2,1.4,0],[10,8,10],[20,10,12],[30,12,14]]){
 fresh();s.h.rep[0]=reps;Object.assign(s.m,{y:1.36,z:2,hp:60,max:60})
@@ -59,7 +60,10 @@ for(let i=0;i<45;i++)tick({a:['right'],k:{right:true}})
 assert.equal(s.m.hp,60);assert.equal(s.shots.length,0);assert.deepEqual(s.h.cd,{})
 tick(action('left'));if(reps>=10)assert.equal(s.m.hp,60);assert.equal(waitCast('h','clap'),[0,4,8,12][B.lv(reps)]);assert.equal(s.m.hp,60-damage);assert.equal(s.shots.length,0);assert.equal(s.h.cd.clap,.8)
 assert.equal(s.events.filter(e=>e.type==='clap').length,1)
-tick(action('left'));assert.equal(s.m.hp,60-damage)
+assert.equal(s.m.stun,0)
+const xWave=s.m.x
+tick(action('left'),{k:{d:true},a:[],yaw:0});assert.equal(s.m.hp,60-damage)
+almost(s.m.x-xWave,6/30)
 }
 fresh();s.h.rep[0]=10;Object.assign(s.m,{z:5,y:1.36,hp:60,max:60});tick(action('left'));waitCast('h','clap');assert.equal(s.m.hp,40)
 for(let pos of [{z:9},{z:-2.2},{z:2,x:4},{z:2,y:4}]){
@@ -75,7 +79,7 @@ tick(idle,{...idle,part:i});assert.equal(s.m.part,1);tick(idle,{...idle,part:5})
 fresh();s.h.rep[2]=30;tick(action('fly'));assert.equal(s.h.air,0)
 s.h.rep[3]=20;tick(action('f'));assert.equal(s.h.air,0);tick(action('fly'));assert.equal(s.h.air,3)
 fresh();s.h.rep.fill(30);s.h.loss.fill(40);tick({a:[],k:{w:true}});assert.ok(Math.abs(s.h.z-(6-6.5*.7/30))<.0001)
-s.shots.push({x:s.h.x,y:1.2,z:s.h.z,dx:0,dy:0,dz:0,life:1,n:5,kind:'dart',r:.7});tick();assert.equal(s.h.hp,155)
+s.shots.push({x:s.h.x,y:1.2,z:s.h.z,dx:0,dy:0,dz:0,life:1,n:B.dartDamage,kind:'dart',r:.7});tick();assert.equal(s.h.hp,185)
 console.log('Clap upgrade, single hit, range, cone, cooldown, five unique stations in all zones and part effects passed')
 fresh();for(let i=0;i<3000&&!s.win;i++)B.tick(s,idle,null);assert.equal(s.win,'m')
 console.log('Arena phases, overtime, draw, attacking AI passed')
@@ -97,11 +101,11 @@ assert.equal(v.hit.type,'human')
 tick(idle,aimInput(viewAngles,'right'));waitCast('m','dart',aimInput(viewAngles));shot=s.shots[0];assert.ok(shot)
 for(let k of ['x','y','z'])almost(shot['d'+k]/20,v.forward[k])
 for(let j=0;j<14;j++)tick()
-assert.equal(s.h.hp,155)
+assert.equal(s.h.hp,185)
 fresh();s.m.l=1;Object.assign(s.m,{x:0,z:0,y:3.8})
 tick(idle,aimInput({yaw:Math.PI,pitch:.2},'right'));waitCast('m','dart',aimInput({yaw:Math.PI,pitch:.2}));assert.ok(s.shots[0].dy>0)
 for(let j=0;j<25;j++)tick()
-assert.equal(s.h.hp,160)
+assert.equal(s.h.hp,200)
 fresh();s.h.rep[0]=30;Object.assign(s.m,{x:0,y:1.36,z:4.9})
 tick(aimInput({yaw:0,pitch:1.04},'left'));waitCast('h','clap',aimInput({yaw:0,pitch:1.04}))
 assert.equal(s.m.hp,12)
@@ -118,7 +122,7 @@ fresh();s.h.rep[0]=20;Object.assign(s.m,{x:0,y:1.4,z:1,l:1})
 Object.assign(s.objects[1],{x:0,z:3,k:3})
 tick({...action('left'),...aimOpponent()},{...action('right'),...aimOpponent('m')})
 for(let i=0;i<14;i++)tick()
-assert.equal(s.m.hp,12);assert.equal(s.h.hp,160)
+assert.equal(s.m.hp,12);assert.equal(s.h.hp,200)
 fresh();s.h.rep[3]=20;tick(action('f'));assert.equal(s.h.air,0);tick(action('fly'));for(let i=0;i<12;i++)tick()
 assert.equal(B.flight(s.h).open,1)
 for(let i=0;i<100;i++)tick()
@@ -252,7 +256,7 @@ assert.ok(feeder.latched&&feeder.sipping&&s.m.blood===0&&feeder.carry>0&&s.h.wel
 order('fire')
 assert.ok(!feeder.latched&&!feeder.sipping)
 for(let j=0;j<60;j++)tick()
-assert.ok(s.h.hp<158&&s.h.slow>0)
+assert.ok(s.h.hp<196&&s.h.slow>0)
 fresh()
 let shooter=makeKid(0,-3)
 order('post',0,1)
@@ -262,7 +266,7 @@ while(shooter.mode==='post'&&s.t<5){assert.equal(s.shots.length,0);tick()}
 assert.equal(shooter.mode,'fire');tick()
 assert.equal(s.shots[0]?.source,1)
 for(let j=0;j<30&&!s.h.slow;j++)tick()
-assert.equal(s.h.hp,158);assert.equal(s.h.slow,2)
+assert.equal(s.h.hp,196);assert.equal(s.h.slow,2)
 order('go',-3,-2)
 let sx=s.h.x;tick({k:{d:true},a:[]});assert.ok(Math.abs(s.h.x-sx-5*.45/30)<1e-6)
 for(let j=0;j<58;j++)tick()
@@ -270,7 +274,7 @@ assert.equal(s.h.slow,0);sx=s.h.x;tick({k:{d:true},a:[]});assert.ok(Math.abs(s.h
 fresh();s.m.l=1;s.m.z=1;s.m.y=1.36
 tick(idle,{...action('right'),...aimOpponent('m')})
 for(let i=0;i<20&&!s.h.slow;i++)tick()
-assert.equal(s.h.slow,2);assert.equal(s.h.hp,155)
+assert.equal(s.h.slow,2);assert.equal(s.h.hp,185)
 s.h.rep[3]=20;s.h.air=3;s.h.y=1
 let zSlow=s.h.z;tick({a:[],k:{w:true}});assert.ok(Math.abs(s.h.z-zSlow+5*.45/30)<1e-6)
 console.log('All five bite sites, fading, blood transfer, child orders and dart slows on land and in flight passed')
@@ -306,46 +310,64 @@ function catchSetup(reps,count){
  }
  s.kids.reverse()
 }
-for(let [rep,limit,delay] of [[0,1,45],[2,1,45],[10,2,33],[19,2,33],[20,3,21],[29,3,21],[30,4,12],[40,4,12]]){
- catchSetup(rep,6)
+for(const [rep,delay,stun,cd] of [[0,90,0,6],[9,90,0,6],[10,0,0,6],[19,0,0,6],[20,0,.5,5],[29,0,.5,5],[30,0,1,4],[50,0,1,4]]){
+ catchSetup(rep,16)
+ s.m.latched=true;s.h.dmg=0
+ const start={...s.h},stats=B.catchStats(s.h)
+ assert.equal(stats.ticks,delay);assert.equal(stats.stun,stun);assert.equal(stats.cooldown,cd)
  tick(action('shift'))
- assert.equal(s.h.casts.shake.left,delay)
- assert.equal(s.h.casts.shake.ids.length,limit)
- assert.equal(s.h.casts.shake.ids[0],1)
- for(let j=1;j<delay;j++)tick(action('shift'))
- assert.equal(s.kids.length,6);assert.ok(s.kids.every(p=>p.latched));assert.ok(!s.h.cd.shake)
- tick();assert.equal(s.kids.length,6-limit)
- assert.ok(s.kids.every(p=>p.latched&&p.id>limit))
- assert.equal(s.h.cd.shake,B.catchCooldown);assert.ok(!s.h.casts.shake)
- assert.equal(s.events.at(-1).count,limit)
+ if(delay){
+  assert.equal(s.h.casts.shake.left,90)
+  for(let i=1;i<90;i++)tick({a:['left','space','e','shift'],k:{w:true,d:true,space:true,left:true}})
+  assert.equal(s.h.casts.shake.left,1)
+  assert.ok(s.kids.every(p=>p.latched)&&s.m.latched&&!s.h.cd.clap)
+  assert.equal(B.dist(start,s.h),0)
+  tick()
+ }
+ assert.ok(!s.h.casts.shake);assert.equal(s.h.cd.shake,cd)
+ assert.equal(s.h.dmg,0);assert.equal(s.m.hp,60);assert.equal(s.kids.length,16)
+ assert.equal(s.events.filter(e=>e.type==='shake').at(-1).shaken,17)
+ for(const b of [s.m,...s.kids]){
+  assert.ok(!b.latched&&!b.sipping&&!b.drinking&&b.cool>0)
+  assert.equal(b.hp,b===s.m?60:6);almost(b.stun,stun)
+ }
  tick(action('shift'));assert.ok(!s.h.casts.shake)
 }
 fresh();tick(action('shift'));assert.ok(!s.h.casts.shake&&!s.h.cd.shake)
-fresh();s.m.latched=true;tick(action('shift'));for(let i=0;i<44;i++)tick()
+fresh();s.m.latched=true;tick(action('shift'));for(let i=0;i<89;i++)tick()
 tick(idle,action('left'));assert.ok(!s.h.casts.shake&&!s.h.cd.shake&&!s.win);assert.equal(s.m.hp,12)
-fresh();s.m.latched=true;tick(action('shift'));for(let i=0;i<45;i++)tick();assert.equal(s.win,'h')
-catchSetup(10,3)
-tick(action('shift'));tick(idle,{...idle,cmd:{mode:'go',ids:[1],x:2,z:0}})
-assert.deepEqual(s.h.casts.shake.ids,[2])
+catchSetup(0,2);tick(action('shift'))
+tick(idle,{...idle,cmd:{mode:'go',ids:[1],x:2,z:0}})
 s.m.latched=true
-for(let i=0;i<32;i++)tick()
-assert.ok(s.m.latched);assert.ok(s.kids.some(p=>p.id===3&&p.latched))
-assert.equal(s.events.at(-1).count,1)
+for(let i=0;i<89;i++)tick()
+assert.equal(s.events.filter(e=>e.type==='shake').at(-1).shaken,2)
+assert.ok(!s.m.latched&&!s.kids.some(p=>p.latched))
+assert.ok(!s.kids.find(p=>p.id===1).impulse)
 catchSetup(30,1);s.h.ex=1;s.h.rep[3]=20;s.h.air=2;s.h.y=1;s.h.rep[0]=30
 tick({a:['shift','left'],k:{d:true}})
-assert.equal(s.h.ex,-1);assert.ok(s.h.casts.shake&&s.h.casts.clap)
-for(let i=0;i<12;i++)tick({a:[],k:{d:true}})
-assert.ok(s.h.x>1&&s.h.air>0&&s.h.motions.clap&&s.h.motions.shake);assert.equal(s.kids.length,0)
-console.log('Shift catch passed: chest ranks, time, count, oldest first, release, cooldown, escape, new arrivals and simultaneous actions')
+assert.equal(s.h.ex,-1);assert.ok(!s.h.casts.shake&&s.h.casts.clap&&s.h.motions.shake)
+assert.ok(s.h.x>0&&s.h.air>0);assert.equal(s.kids.length,1)
+{
+ fresh();s.h.rep[1]=10;Object.assign(s.h,{x:0,z:-15,a:0})
+ Object.assign(s.m,B.point(s.h,1),{latched:true,hp:1})
+ const before={...s.m}
+ tick(action('shift'));assert.equal(s.m.hp,1);assert.ok(!s.m.latched&&!s.win)
+ for(let i=0;i<32;i++)tick()
+ assert.ok(B.dist(s.m,before)>15.5);assert.equal(s.m.hp,1)
+ fresh();s.h.rep[1]=30;s.m.latched=true;tick(action('shift'))
+ for(let i=0;i<36;i++)tick()
+ assert.ok(B.dist(s.h,s.m)>7);assert.equal(s.m.hp,12);assert.ok(!s.win)
+}
+console.log('Nonlethal shake: stationary wind-up, instant ranks, escapes, impulse, all 17 riders, cooldown and stun passed')
 for(let index=0;index<5;index++){
- for(let [cycle,gain] of [[.74,6],[.87,12],[1.02,6]]){
+ for(let [cycle,gain] of [[.74,5],[.87,10],[1,5]]){
   let {h}=fresh();Object.assign(h,{hp:62,ex:index,cycle:cycle-B.dt,key:'a',nextKey:'s',hold:true})
-  tick(action('upa'));assert.equal(h.hp,62+gain);assert.equal(h.max,160+gain);assert.equal(h.max-h.hp,98);assert.equal(h.perfect,+(gain===12))
+  tick(action('upa'));assert.equal(h.hp,62+gain);assert.equal(h.max,200+gain);assert.equal(h.max-h.hp,138);assert.equal(h.perfect,+(gain===10))
   assert.ok(s.events.at(-1).txt.includes('+'+gain))
  }
 }
 fresh();Object.assign(s.h,{hp:275,max:277,ex:2,cycle:.87-B.dt,key:'a',hold:true});tick(action('upa'))
-assert.equal(s.h.hp,287);assert.equal(s.h.max,289)
+assert.equal(s.h.hp,285);assert.equal(s.h.max,287)
 for(let child of [true,false]){
  fresh();let h=s.h;h.ex=2;h.key='w'
  if(child)s.kids.push({...s.m,id:1,mode:'bite',latched:true})
@@ -353,10 +375,10 @@ for(let child of [true,false]){
  tick();assert.ok(h.welts[1]>0&&h.welts[1]<.1)
  for(let j=0;j<13;j++)tick()
  let goal=B.timing(h).center
- assert.ok(goal>1.06);h.cycle=goal-B.dt
- h.hold=true;tick(action('upw'));assert.equal(h.perfect,1);assert.equal(h.max,172)
+ assert.equal(goal,.87);assert.equal(B.timing(h).pressure,.2);h.cycle=goal-B.dt
+ h.hold=true;tick(action('upw'));assert.equal(h.perfect,1);assert.equal(h.max,210)
  for(let j=0;j<75;j++){tick();assert.equal(B.timing(h).center,goal)}
- tick();assert.ok(B.timing(h).center<.70)
+ tick();assert.equal(B.timing(h).center,.87)
  if(child)s.kids=[];else tick(idle,action('left'))
  for(let j=0;j<12;j++)tick()
  assert.equal(B.timing(h).center,.87)
@@ -370,7 +392,7 @@ for(let level=0;level<3;level++){
 }
 fresh();s.bot.level=1;s.h.rep[1]=30;s.m.latched=true;tick(action('shift'),null)
 for(let j=0;j<12;j++)tick(idle,null)
-assert.equal(s.win,'h')
+assert.ok(!s.win&&!s.m.latched&&s.m.hp===12&&s.m.stun>0)
 console.log('Moving zones, parent/child bites, gradual welts, all PERFECT bonuses, cap, bot escape and fast catches passed')
 function launchTest(reps,frames,j=0){
  fresh();s.people=[];s.train=true;s.zone=2;s.h.x=12;s.h.z=-6;s.h.rep[0]=reps
@@ -437,7 +459,7 @@ for(let i=1;i<=390;i++){
  assert.ok(s.m.blood-previous<=B.childDrain*B.dt+1e-6,'multiple arrivals gave a spike')
 }
 assert.equal(sentAt,18);assert.ok(firstCredit>110)
-almost(s.m.blood,3);almost(s.m.hp,8);almost(s.h.hp,157);assert.equal(s.drops.length,0)
+almost(s.m.blood,3);almost(s.m.hp,8);almost(s.h.hp,197);assert.equal(s.drops.length,0)
 console.log('Blood packet timing, moving recipient, delivery rate and volume passed',sentAt,firstCredit)
 for(let axis of ['x','z'])for(let n of [-1,1]){
  let dir={x:0,y:0,z:0,[axis]:n},other=axis==='x'?'z':'x',o={x:0,z:0,y:1.5,[axis]:9.25*n}
@@ -528,6 +550,7 @@ console.log('All',B.blocks.length,'rooftops, walls, charged jump and flight pass
 // Swelling uses elapsed time, even when the blood intake rates differ.
 for(let child of [false,true]){
  fresh()
+ Object.assign(s.m,{hp:1,max:60,l:3,blood:120})
  let p=child?makeKid(0,5.7):s.m
  Object.assign(p,{mode:'bite',part:1,latched:true})
  for(let i=1;i<=240;i++){
@@ -541,19 +564,21 @@ for(let child of [false,true]){
 }
 {
  fresh();let h=s.h
- h.ex=0;s.m.latched=true
+ h.ex=0;Object.assign(s.m,{hp:1,max:60,l:3,blood:120,latched:true})
  for(let i=0;i<2;i++)Object.assign(makeKid(0,6),{id:i+1,mode:'bite',latched:true})
- let at=[],prev=.87
  for(let i=0;i<270;i++){
   tick()
-  let {center,green}=B.timing(h)
-  if(center!==prev){assert.ok(Math.abs(center-prev)>.23);at.push(i)}
-  assert.ok(center-green>0&&center+green<1.5);prev=center
+  const z=B.timing(h)
+  assert.equal(z.center,.87);assert.equal(h.sappers,3)
+  almost(z.green,.225*(.5+.5*h.hp/h.max)*.6);almost(z.gold,z.green*.055/.225)
  }
- assert.equal(at.length,9)
- for(let i=3;i<9;i++)assert.equal(at[i]-at[i-3],90)
- s.kids=[];tick(idle,action('left'));assert.equal(B.timing(h).center,.87)
- console.log('Three independent bite clocks',at.join(','))
+ s.kids=[];tick(idle,action('left'));assert.equal(B.timing(h).pressure,0)
+ for(let n=0;n<=17;n++){
+  const z=B.timing({...h,hp:h.max,sappers:n})
+  almost(z.center,.87);almost(z.green,.225*(n?Math.max(.45,.9-n*.1):1))
+  almost(z.gold,z.green*.055/.225)
+ }
+ console.log('Fixed workout center and proportional green/yellow windows, with recovery and cap, passed')
 }
 {
  fresh()
@@ -610,7 +635,7 @@ console.log('Time-based swelling, shared vision, blind zones and remote camera c
  assert.ok(p.u>startSip)
  let hp=p.hp
  assert.ok(m.hp>4&&hp>0&&hp<20);almost(m.blood+hp,20)
- assert.equal(m.dmg,0);assert.equal(s.h.hp,160);assert.equal(s.h.sapped,0)
+ assert.equal(m.dmg,0);assert.equal(s.h.hp,200);assert.equal(s.h.sapped,0)
  tick(idle,action('left'));assert.ok(!m.meal);x=p.x
  for(let i=0;i<23;i++)tick()
  almost(p.x-x,23*1.19*B.dt);almost(p.hp,hp)
@@ -622,7 +647,7 @@ console.log('Time-based swelling, shared vision, blind zones and remote camera c
  assert.notEqual(B.streetTarget(s,B.sight(s,'m',look.yaw,look.pitch)),p)
  p=s.people[1];latchStreet()
  for(let i=0;i<50;i++)tick()
- assert.equal(m.l,1);assert.ok(m.blood>25);assert.equal(s.h.hp,160)
+ assert.equal(m.l,1);assert.ok(m.blood>25);assert.equal(s.h.hp,200)
  console.log('Street walking, half-speed feeding, full-speed release, death and evolution passed')
 }
 {
@@ -730,7 +755,7 @@ console.log('Time-based swelling, shared vision, blind zones and remote camera c
  console.log('Walkers: clap, evolved clap, throw, defeat during feeding, blast and knockback passed')
 }
 {
- assert.deepEqual(B.brood,[0,4,8,16])
+ assert.deepEqual(B.brood,[1,4,8,16])
  for(let level=1;level<=3;level++){
   fresh();s.m.l=level
   Object.assign(s.m,{x:0,z:-18,hp:60,max:60})
@@ -835,37 +860,40 @@ console.log('Time-based swelling, shared vision, blind zones and remote camera c
  const run=(n,k={})=>{for(let i=0;i<n;i++)tick(idle,{a:[],k})}
  fresh()
  let m=s.m
- run(120);almost(m.energy,14)
+ const altitude=m.y
+ run(3600);almost(m.y,altitude);assert.ok(!m.perch&&!m.descent)
+ run(10,{d:true});almost(Math.abs(m.x),2)
  tick(idle,action('rest'));run(12)
- assert.ok(m.perch.floor&&m.y===.28&&m.energy>14)
- run(140);assert.equal(m.energy,18)
+ assert.ok(m.perch.floor&&m.y===.28)
  tick(idle,action('rest'));assert.ok(!m.perch)
- Object.assign(m,{x:5,z:-10.65,y:3,energy:6})
+ Object.assign(m,{x:5,z:-10.65,y:3})
  tick(idle,action('rest'));assert.ok(m.perch.gym)
- const z=m.z;run(20);assert.ok(m.energy>8&&m.z===z)
+ const z=m.z;run(20);assert.ok(m.perch&&m.z===z)
  tick(idle,{a:[],k:{space:true}});assert.ok(!m.perch)
- Object.assign(m,{x:0,z:-10.65,y:2,energy:6})
+ Object.assign(m,{x:0,z:-10.65,y:2})
  tick(idle,action('rest'));assert.ok(!m.perch&&m.descent)
  run(15);assert.ok(m.perch.floor)
  tick(idle,action('rest'))
- Object.assign(m,{x:9,z:-26,y:8,energy:.04})
- run(17);assert.ok(m.perch.floor);almost(m.y,7.08)
+ Object.assign(m,{x:9,z:-26,y:8})
+ run(600);almost(m.y,8);assert.ok(!m.perch)
+ tick(idle,action('rest'));run(17);assert.ok(m.perch.floor);almost(m.y,7.08)
  tick(idle,action('rest'))
- Object.assign(m,{x:5,z:-10.65,y:1.9,energy:.01})
- tick();assert.ok(m.perch.gym)
+ Object.assign(m,{x:5,z:-10.65,y:1.9})
+ tick();assert.ok(!m.perch)
+ tick(idle,action('rest'));assert.ok(m.perch.gym)
  s.collapse=s.t-1;tick();assert.ok(!m.perch)
  fresh();s.h.rep[3]=30;tick(action('fly'));run(60);almost(s.h.energy,3)
  tick(action('fly'));assert.ok(!s.h.air&&!s.h.cd.fly);const stored=s.h.energy
  tick(action('fly'));almost(s.h.air,stored)
  run(97);assert.ok(!s.h.air&&s.h.energy<1);run(210);almost(s.h.energy,5)
  assert.ok(B.spear(11)&&B.spear(12)&&B.spear(7)&&!B.spear(2))
- console.log('Equal current and max HP gains, energy preservation, wall, open doorway, roof, forced rest, collapse and takeoff passed')
+ console.log('Equal current and max HP gains, energy preservation, wall, open doorway, roof, unlimited mosquito flight, collapse and takeoff passed')
 }
 {
  for(let i=0;i<5;i++){
   const {h}=fresh();Object.assign(h,{ex:i,key:'a',nextKey:'s',cycle:.79})
   tick(action('a'));assert.ok(h.hold&&!h.attempt&&!h.total)
-  tick(action('upa'));assert.equal(h.rep[i],1);assert.equal(h.hp,172);assert.equal(h.max,172)
+  tick(action('upa'));assert.equal(h.rep[i],1);assert.equal(h.hp,210);assert.equal(h.max,210)
   assert.equal(s.events.at(-1).hands.length,i===0||i===4?1:2)
  }
  fresh();s.h.rep[4]=9
@@ -930,3 +958,158 @@ for(const field of [false,true])for(const side of [-1,1]){
  assert.deepEqual(s.events.at(-1).hands,[target.hand])
 }
 console.log('Curl on the active arm only and one squat pulse passed')
+{
+ function fall49(y,charge=0,fly=false){
+  catchSetup(0,0)
+  Object.assign(s.h,{x:0,z:-13.55,y,slamCharge:charge})
+  if(charge)s.h.rep[4]=10
+  if(fly){s.h.rep[3]=10;s.h.air=1.2;s.h.energy=1.2}
+  Object.assign(s.m,{x:.65,z:-13.55,y:.32})
+  s.kids.push({...s.m,id:1,hp:6,max:6,part:2,mode:'idle',cd:{},motions:{},casts:{},x:-.85})
+  s.kids.push({...s.m,id:2,hp:6,max:6,part:1,mode:'idle',cd:{},motions:{},casts:{},x:0,y:4.8})
+  const walker=s.people[0]
+  if(fly)tick(action('fly'))
+  for(let j=0;j<75&&s.h.y>0;j++)tick()
+  assert.equal(s.h.y,0)
+  const events=s.events.filter(e=>e.type==='slam')
+  assert.equal(events.length,+(y>=3||charge>0))
+  assert.equal(s.kids.find(k=>k.id===2).hp,6)
+  if(events.length){
+   assert.ok(walker.hp<20&&s.m.hp<60&&!s.kids.some(k=>k.id===1&&k.hp>0))
+   assert.ok(Math.abs(events[0].drop-y)<.01)
+  }else assert.ok(walker.hp===20&&s.m.hp===60&&s.kids[0].hp===6)
+  return {damage:60-s.m.hp,radius:events[0]?.radius}
+ }
+ fall49(2.95)
+ const small=fall49(3),big=fall49(10)
+ assert.ok(big.radius>small.radius&&big.damage>small.damage)
+ fall49(9,1);fall49(8,0,true)
+ fresh();const roof=B.blocks[0]
+ Object.assign(s.h,{x:roof.x,y:roof.top+1.5,z:roof.z})
+ for(let j=0;j<20;j++)tick()
+ assert.ok(s.h.onRoof&&!s.events.some(e=>e.type==='slam'))
+ for(let j=0;j<80;j++)tick(advance33)
+ assert.equal(s.events.filter(e=>e.type==='slam').length,1)
+ fresh();Object.assign(s.h,{x:0,y:9,z:-14,air:1.5,energy:1.5});s.h.rep[3]=10
+ for(let j=0;j<42;j++)tick({k:{shift:true},a:[]})
+ for(let j=0;j<26;j++)tick()
+ assert.ok(s.h.y===0&&!s.events.some(e=>e.type==='slam'))
+}
+{
+ function pole49(big){
+  fresh()
+  const lamp=s.objects.find(o=>o.k===12&&o.x>0&&o.z===0)
+  Object.assign(s.h,{x:lamp.x,z:lamp.z+3})
+  if(big){s.h.rep=[20,20,20,20,0];B.evolveAthlete(s);for(let j=0;j<34;j++)tick()}
+  return lamp
+ }
+ let p=pole49(false)
+ for(let i=0;i<25;i++)tick(advance33)
+ assert.ok(!p.wreck)
+ p=pole49(true)
+ assert.ok(!p.wreck)
+ const move={k:{w:true},a:[],yaw:0}
+ for(let i=0;i<40;i++)tick(move)
+ assert.ok(p.wreck&&s.h.z<-2&&!p.used)
+ assert.equal(s.events.filter(e=>e.type==='lampBreak').length,1)
+ assert.equal(s.objects.filter(o=>o.wreck).length,1)
+ let aim=aimAt(s,'h',{x:p.x,y:.27,z:p.z})
+ tick({...aim,a:['q'],k:{}})
+ assert.equal(s.h.held,p.id)
+ p=pole49(true)
+ aim=aimAt(s,'h',{x:p.x,y:3,z:p.z})
+ tick({...aim,a:['q'],k:{}})
+ assert.equal(s.h.held,p.id)
+ for(let i=0;i<30;i++)tick(move)
+ assert.ok(!p.wreck)
+ p=pole49(true)
+ Object.assign(s.h,{y:7,air:2,energy:2})
+ for(let i=0;i<23;i++)tick(move)
+ assert.ok(!p.wreck)
+ assert.ok(!pole49(false).wreck)
+}
+console.log('High falls, rooftop exits, flight cancellation, soft descents and giant streetlamp collisions passed')
+{
+ // Only blood left after healing counts. One full pedestrian can produce the first child.
+ fresh();s.m.latched=true
+ for(let i=0;i<149;i++)tick()
+ assert.equal(s.kids.length,0);tick();assert.equal(s.kids.length,1);assert.equal(s.m.l,0)
+ almost(s.m.overflow,0);almost(s.m.hp,12)
+ fresh();Object.assign(s.m,{hp:11.9,latched:true,overflow:19.95})
+ tick();assert.equal(s.kids.length,0);almost(s.m.overflow,19.95+4/30-.1)
+ tick();assert.equal(s.kids.length,1);almost(s.m.overflow,19.95+8/30-.1-20)
+ fresh();Object.assign(s.m,{overflow:19.975,inbox:{1:.025}})
+ tick();assert.equal(s.kids.length,1);almost(s.m.overflow,0)
+ // No implied overflow from evolution or training grants.
+ fresh();Object.assign(s.m,{hp:3,blood:24.9,latched:true})
+ tick();assert.equal(s.m.l,1);almost(s.m.overflow,0);almost(s.m.hp,15+4/30)
+ // Reserve the last slot for a paid egg, then spend the bank in order.
+ fresh();Object.assign(s.m,{l:1,max:24,hp:24,blood:62,overflow:40.25})
+ for(let i=1;i<=3;i++)makeKid(1,1).id=i
+ s.next=4;tick(idle,action('e'));assert.ok(s.m.spawn>0)
+ for(let i=0;i<63;i++)tick()
+ assert.equal(s.kids.length,4);almost(s.m.overflow,40.25);almost(s.m.hp,16)
+ s.kids[0].hp=0;tick();assert.equal(s.kids.length,4);almost(s.m.overflow,20.25)
+ s.kids[0].hp=0;tick();assert.equal(s.kids.length,4);almost(s.m.overflow,.25)
+ assert.equal(new Set(s.kids.map(p=>p.id)).size,4)
+}
+{
+ function grade50(n,roll,level=1,human=false){
+  catchSetup(0,n);s.t=5;s.bot.level=level;s.bot.react=99
+  Object.assign(s.h,{ex:0,key:'w',nextKey:'a',cycle:.1,hold:true,attempt:false,offset:0})
+  tick();assert.equal(s.h.sappers,n)
+  s.h.cycle=B.timing(s.h).center-.03
+  const rng=Math.random
+  try{Math.random=()=>roll;tick(human?action('upw'):null,idle)}finally{Math.random=rng}
+  return s.events.at(-1)?.grade
+ }
+ assert.equal(grade50(0,.01),'PERFECT');assert.equal(grade50(1,.29),'MISS')
+ assert.equal(grade50(1,.31),'PERFECT');assert.equal(grade50(2,.31),'MISS')
+ assert.equal(grade50(1,.29,2),'PERFECT');assert.equal(grade50(6,.76),'PERFECT')
+ assert.equal(grade50(4,.01,1,true),'PERFECT')
+}
+{
+ function duel50(z,arm,legs,frames){
+  fresh();s.t=5;s.h.rep[0]=arm;s.h.rep[4]=legs
+  Object.assign(s.m,{x:0,z,y:legs?.7:1.36,hp:60,max:60,l:3})
+  for(let i=0;i<frames;i++)tick(null,idle)
+  assert.ok(s.m.hp<60)
+  return s.events.map(e=>e.type)
+ }
+ assert.ok(duel50(5,0,0,35).includes('clap'))
+ assert.ok(duel50(1,10,0,35).includes('clap'));assert.ok(s.events.some(e=>e.type==='clap'&&e.level===1))
+ assert.ok(duel50(1,0,0,45).includes('throw'))
+ assert.ok(duel50(3,0,10,70).includes('slam'))
+ fresh();s.t=5;s.m.latched=true;makeKid(.6,5.4).y=1.4
+ for(let i=0;i<28;i++)tick(null,idle)
+ assert.equal(s.kids.length,0);assert.ok(s.m.latched);assert.ok(s.events.some(e=>e.type==='clap'))
+ fresh();s.t=5;Object.assign(s.h,{x:-1.35,z:5.6,ex:0});s.h.rep[0]=10
+ Object.assign(s.m,{x:s.h.x,y:1.36,z:1.5,hp:60,max:60,l:3})
+ for(let i=0;i<125;i++)tick(null,idle)
+ for(const type of ['clap','throw','rep'])assert.ok(s.events.some(e=>e.type===type),type)
+ assert.ok(s.m.hp<=40)
+ fresh();s.t=5;Object.assign(s.m,{x:6,y:1.3,z:12});s.h.rep[0]=30
+ for(let i=0;i<36;i++)tick(null,idle)
+ assert.ok(!s.events.some(e=>['clap','throw','pickup'].includes(e.type)))
+}
+console.log('Overflow births, capped Shift, AI grading, workout interruption, clap, wave, throw, slam and cover passed')
+{
+ for(const d of [2.95,3.6]){
+  fresh();Object.assign(s.m,{x:0,y:1.36,z:s.h.z-d,a:Math.PI})
+  const aim=aimAt(s,'m',{x:s.h.x,y:1.36,z:s.h.z}),v=B.sight(s,'m',aim.yaw,aim.pitch)
+  const range=B.dist(s.m,v.hit.point)
+  assert.equal(v.hit.type,'human')
+  assert.ok(range>2.35&&((d<3)===(range<=2.8)),'measured '+range)
+  tick(idle,aimInput(aim,'left'))
+  for(let i=0;i<12;i++)tick()
+  assert.equal(s.m.latched,d<3)
+ }
+ fresh();let p=s.people[0]
+ Object.assign(s.m,{x:p.x,y:1.34,z:p.z-2.95,a:Math.PI})
+ const aim=aimAt(s,'m',{x:p.x,y:1.21,z:p.z}),v=B.sight(s,'m',aim.yaw,aim.pitch)
+ assert.ok(B.dist(s.m,v.hit.point)>2.35&&B.canSip(s,v),'civilian '+B.dist(s.m,v.hit.point))
+ tick(idle,{...aimInput(aim,'left'),press:{...aim,site:null}})
+ for(let i=0;i<15&&!s.m.meal;i++)tick()
+ assert.equal(s.m.meal,p.id)
+ console.log('Extended crosshair bite for lifter and civilian, out-of-range rejection passed')
+}

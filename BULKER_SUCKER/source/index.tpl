@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>BULKER SUCKER 4.0  |  모기 vs 헬창</title>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:,"><title>BULKER SUCKER  |  모기 vs 헬창</title>
 <style>
 @font-face{font-family:Black;src:url(data:font/ttf;base64,~FONT~)}*{box-sizing:border-box}body{background:#050815;color:#fff;margin:0;font:600 max(13px,1.68vmin) 'Malgun Gothic',sans-serif;overflow:hidden;user-select:none;--yellow:#ffdb39;--ice:#46d5ff;--fire:#ff4455;--edge:#323951;--panel:#0d1323}button,select,input{font:inherit;color:inherit;cursor:pointer}button{background:transparent;border:0;transition:filter .15s,transform .15s}button:hover{filter:brightness(1.24);transform:translateY(-2px)}button:active{transform:translateY(1px)}button:focus-visible{outline:3px solid white;outline-offset:3px}[hidden]{display:none!important}h1,h2,h3,p{margin:0}b,strong{font-weight:900}em{font-style:normal;color:var(--yellow)}.fill,#arena,#home,#hud,#shade,#pause,#end,#wait{position:fixed;inset:0}#arena{display:block;width:100%;height:100%}
 /* Lobby */
@@ -408,12 +408,29 @@ kbd{display:inline-grid;place-items:center;border:1px solid #ffffff38;border-rad
 #gradeDetail{display:inline-block;color:white;background:#080e1de8;border-bottom:.25vmin solid var(--grade);border-radius:.38vmin;margin-top:.9vmin;padding:.42vmin 1.4vmin;font:800 1.6vmin/1.25 system-ui}
 #hud:not(.lifting) #judgement{bottom:32%}
 #hud.steady #judgement{transition:none}
+#home .mast #trailer{color:#ffdd58}
+#home .mast #trailer:hover{color:#fff}
+@media(min-aspect-ratio:1/1){.mast nav{gap:1.7vw;font-size:min(1.88vmin,1.24vw);left:52%}}
+#film{position:fixed;inset:0;z-index:10;background:radial-gradient(ellipse at center,transparent 48%,#00061080 100%);overflow:hidden}
+#filmOverlay{width:100%;height:100%;position:absolute;inset:0;pointer-events:none}
+#filmControls{display:flex;align-items:center;gap:1.6em;color:#fff;position:absolute;bottom:0;left:3%;right:3%;height:7.4%;font-size:clamp(11px,1.57vmin,20px);font-weight:800;font-variant-numeric:tabular-nums}
+#filmControls button{padding:.55em .2em;white-space:nowrap}
+#filmControls button:hover{color:var(--yellow)}
+#filmControls #filmBar{flex:1;height:3px;background:#34353a}
+#filmProgress{display:block;transform-origin:left;height:100%;background:var(--yellow)}
+#filmControls #filmTime{color:#a9acb9;white-space:nowrap}
+#filmControls #filmExit{color:#ffdd58}
+@media(max-width:560px){#filmControls{gap:.8em}#filmTime{display:none}}
 </style></head><body>
 <canvas id="arena"></canvas>
+<section id="film" hidden aria-label="BULKER SUCKER 트레일러">
+ <canvas id="filmOverlay"></canvas>
+ <div id="filmControls"><button id="filmPause">Ⅱ　일시정지</button><button id="filmReplay">↺　처음부터</button><div id="filmBar"><i id="filmProgress"></i></div><span id="filmTime"></span><button id="filmExit">로비로　ESC</button></div>
+</section>
 <main id="home">
 <header class="mast">
  <h1 aria-label="BULKER SUCKER"><svg viewBox="0 0 42 36" class="brandMark" aria-hidden="true"><path d="M12 2h8L8 34H0ZM23 2h8L19 34h-8ZM34 2h8L30 34h-8Z"/></svg>BULKER <span>SUCKER</span></h1>
- <nav aria-label="플레이 모드"><span aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 4.2 1.1L18 15l-3 3L4.1 7.2 3 3ZM14 19l5-5m-2.5 2.5L21 21M14.2 8.7l4.4-4.6L22 3l-1 3.7-4.7 4.6M9.7 13.8 6 17.5M5 14l5 5m-2.5-2.5L3 21"/></svg>AI 대전</span><button id="friends" title="친구 대전 (P)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 20v-1.7a4.3 4.3 0 0 0-4.3-4.3H6.3A4.3 4.3 0 0 0 2 18.3V20M11.5 7.4a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0ZM16 4a3.5 3.5 0 0 1 0 6.8M17 14a5 5 0 0 1 5 5v1"/></svg>친구 대전</button><button id="practice" title="훈련장 (T)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12h10M2 10v4m20-4v4M4 7h3v10H4zM17 7h3v10h-3zM7 5v14M17 5v14"/></svg>훈련장</button></nav>
+ <nav aria-label="플레이 모드"><span aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 4.2 1.1L18 15l-3 3L4.1 7.2 3 3ZM14 19l5-5m-2.5 2.5L21 21M14.2 8.7l4.4-4.6L22 3l-1 3.7-4.7 4.6M9.7 13.8 6 17.5M5 14l5 5m-2.5-2.5L3 21"/></svg>AI 대전</span><button id="friends" title="친구 대전 (P)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 20v-1.7a4.3 4.3 0 0 0-4.3-4.3H6.3A4.3 4.3 0 0 0 2 18.3V20M11.5 7.4a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0ZM16 4a3.5 3.5 0 0 1 0 6.8M17 14a5 5 0 0 1 5 5v1"/></svg>친구 대전</button><button id="practice" title="훈련장 (T)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12h10M2 10v4m20-4v4M4 7h3v10H4zM17 7h3v10h-3zM7 5v14M17 5v14"/></svg>훈련장</button><button id="trailer" title="트레일러 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m10 9 5 3-5 3z" fill="currentColor"/></svg>트레일러 보기</button></nav>
  <div class="tools"><button id="help" title="조작법 (H)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5q5-2 9 1 4-3 9-1v14q-5-2-9 1-4-3-9-1V5Zm9 1v14"/></svg><span>조작법</span></button><i></i><button class="tool" id="sound" title="소리 켜기 / 끄기" aria-label="소리"></button>
 <button class="tool" id="options" title="설정" aria-label="설정"><svg viewBox="0 0 24 24"><path d="M9 3l.6-1h4.8L15 5l2 1 3-.5 2 4-2 2v2l2 2-2 4-3-.5-2 1-1 2h-4l-1-2-2-1-3 .5-2-4 2-2v-2l-2-2 2-4L7 6l2-1Z"/><circle cx="12" cy="12" r="3.3"/></svg></button>
 <button class="tool" id="full" title="전체 화면" aria-label="전체 화면"><svg viewBox="0 0 24 24"><path d="M3 9V3H9 M15 3H21V9 M21 15V21H15 M9 21H3V15"/></svg></button></div>
@@ -467,4 +484,4 @@ kbd{display:inline-grid;place-items:center;border:1px solid #ffffff38;border-rad
 <div id="end" hidden><div class="panel centered"><div class="overline">MATCH RESULT</div><h2 id="result"></h2><div id="record" class="record"></div><div id="stats"></div><div class="flex"><button class="primary" id="again">재대결</button><button class="secondary" id="lobby">로비로</button></div></div></div>
 <div id="wait" hidden><div class="panel centered"><div class="overline">FRIEND MATCH</div><h2 id="waitTitle">친구를 기다리는 중</h2><p id="waitText"></p><div class="flex"><button class="primary" id="copyRoom" hidden>초대 링크 복사</button><button class="secondary" id="cancel">로비로</button></div></div></div>
 <div id="shade" role="dialog" aria-modal="true" aria-labelledby="dialogTitle" hidden><div class="panel"><button class="close" aria-label="닫기" id="close">×</button><div id="dialog"></div></div></div>
-<script>~THREE~</script><script>~SIM~</script><script>~WORLD~</script><script>~APP~</script></body></html>
+<script>~THREE~</script><script>~SIM~</script><script>~WORLD~</script><script>~APP~</script><script>~TRAILER~</script></body></html>

@@ -765,7 +765,7 @@ function drawNames(s,focusId){
  cam.updateMatrixWorld()
  visibleNames.length=placedNames.length=0
  for(const label of nameplates)if(label)label.tag.visible=false
- if(s.pre>0||s.win)return
+ if(s.pre>0||s.win||s.cinematic)return
  for(const p of s.people){
   if(p.hp<=0)continue
   const distance=cam.position.distanceTo({x:p.x,y:1.6,z:p.z})
@@ -1312,6 +1312,18 @@ function drumBurst(e){
  }
 }
 function fxAt(e,h,m,human,observe){
+ if(e.type==='lampBreak'){
+  const dir=new V(e.dx,0,e.dz).normalize()
+  shock(e,e.y+.09,0xffd773,1.36,true)
+  for(let i=0;i<(style.lite?12:26);i++){
+   const spark=i%3!==0,y=spark?5.32:.4+(i%6)*.86
+   const v=new V(Math.sin(i*2.4)*3,1.2+(i%5)*.83,Math.cos(i*2.4)*3).addScaledVector(dir,2+i%4)
+   const a=cube(scene,spark?(i%2?'!#fff6ad':'!#8cecff'):iron,e.x,y,e.z,spark?.035:.13,spark?.035:.16,spark?.53:.82)
+   a.lookAt(a.position.clone().add(v))
+   fx.push({o:a,v,t:spark?.26+(i%4)*.047:.68,shard:!spark})
+  }
+  return
+ }
  if(e.type==='slam'){
   shock(e,e.y+.09,0xffc651,e.radius,true)
   shock(e,e.y+.14,0xfff2c2,e.radius*.84,true)
@@ -1361,7 +1373,13 @@ function fxAt(e,h,m,human,observe){
  if(e.type==='blast'){drumBurst(e);if(B.dis(e,human?h:m)<7)kick=.21;return}
  if(e.type==='walkerHit'){shock(e,e.y,0xffb14b,.68);return}
 let c=['hit','bite','sting','evolve','born'].includes(e.type)?red:e.type==='rep'?gold:blue
-if(e.type==='shake'){if(human)kick=.11;return}
+if(e.type==='shake'){
+ const scale=B.sizeOf(h)
+ shock(e,e.y+1.24*scale,0x72edff,3.6*scale,true)
+ shock(e,e.y+.78*scale,0xf4fcff,2.3*scale,true)
+ if(human)kick=.11
+ return
+}
 if(e.type==='kidDart'){shock(e,e.y,mat(red).color,.43);return}
 if(!['clap','shake','bite','hit','sting','rep','break','evolve','born','dart','throw'].includes(e.type))return
 let y=e.y+(['clap','shake','rep','throw'].includes(e.type)?1.36:0)
@@ -1440,6 +1458,9 @@ fx=fx.filter(f=>{
   f.o.scale.setScalar(f.fire*Math.min(1,.28+a*4)*(1-a*a))
   f.o.material=fireClouds[a<(f.core?.36:.11)?0:a<.39?1:a<.62?2:3]
   f.v.multiplyScalar(Math.exp(-delta*2));f.v.y+=delta*3
+ }else if(f.shard){
+  f.v.y-=delta*27;f.o.rotation.x+=delta*9;f.o.rotation.z+=delta*5
+  if(f.t<.22)f.o.scale.multiplyScalar(Math.pow(.00005,delta))
  }else{f.v.y-=delta*5;f.o.scale.multiplyScalar(Math.pow(.018,delta))}
  f.o.position.addScaledVector(f.v,delta)
  return true
@@ -1584,7 +1605,28 @@ function updateBlood(h,t){
  mark.scale.set(d*k*.94,d*k*.82,.032+.218*f)
  })
 }
-// Bring a free hand to the selected mark, then release it after the catch.
+// Feet stay planted while the rib cage twists and the bent arms flap in opposition.
+function shakePose(h){
+ const c=h.casts.shake,recover=h.motions.shake||0
+ if(!(c||recover)||h.ex>=0)return
+ const u=c?B.charge(h,'shake'):1
+ const t=2*Math.PI*(7*u+3*u*u),beat=Math.sin(t),twist=Math.cos(t)
+ const w=c?Math.min(1,u*12):Math.min(1,recover/.32)
+ const burst=c?0:Math.sin(Math.PI*Math.min(1,recover/.38))
+ torso.rotation.y+=.32*w*beat
+ torso.rotation.x+=w*(.09+.082*Math.sin(2*t))-.24*burst
+ torso.rotation.z+=.16*w*twist
+ torso.position.y+=.038*w*(Math.cos(2*t)-1)
+ if(h.casts.clap||h.motions.clap||h.casts.throw||h.motions.throw)return
+ for(const {arm,fore,n} of limbs){
+  if(h.held>=0&&n>0)continue
+  arm.rotation.z+=n*w*(.85+n*.57*beat+.35*burst)
+  arm.rotation.x+=w*(.3+n*.41*twist)
+  fore.rotation.x+=w*(.69+.35*Math.sin(t-.63)*n)-.48*burst
+  fore.rotation.z-=n*w*.25
+ }
+}
+// The trailer's close-up is a separate scripted missed swat.
 function grabPose(h){
  const c=h.casts.shake,recover=h.motions.shake||0
  if(!(c||recover)||h.ex>=0||h.motions.clap||h.casts.clap||h.casts.throw||h.motions.throw||h.held>=0)return
@@ -1611,7 +1653,7 @@ function grabPose(h){
   arm.quaternion.slerp(a,1-weight);fore.quaternion.slerp(f,1-weight)
  }
 }
-const captureRings=Array.from({length:4},()=>{
+const captureRings=Array.from({length:1+B.brood.at(-1)},()=>{
  let o=new T.Mesh(new T.RingGeometry(.89,1,36),new T.MeshBasicMaterial({color:0xffd04b,transparent:true,opacity:.95,depthTest:false,depthWrite:false,side:T.DoubleSide}))
  o.visible=false;o.renderOrder=12;scene.add(o);return o
 })
@@ -1706,8 +1748,13 @@ const scout=!human&&view.monitor?s.kids.find(p=>p.id===view.monitor):null
 if(!!scout!==monitorMode){monitorMode=!!scout;resize();boom=view.back;frameSum=frameCount=0}
 if(scout){P={...scout};view.obstruction=null}
 P.facing=view.yaw;P.tilt=view.pitch
-if(s.pre>0)introView(s,human,view)
-let eyeLight=s.pre>0?cam.position:P
+const film=view.film
+if(film){
+ cam.position.set(...film.eye);cam.lookAt(...film.look)
+ cam.rotateZ(film.roll||0)
+ cam.fov=film.fov;cam.updateProjectionMatrix()
+}else if(s.pre>0)introView(s,human,view)
+let eyeLight=film||s.pre>0?cam.position:P
 let out=s.ruined?1:B.clamp((Math.max(Math.abs(eyeLight.x),Math.abs(eyeLight.z),eyeLight.y+4.2)-8.6)/3.6,0,1)
 scene.fog.color.copy(blueFog).lerp(twilight,out);scene.fog.density=.012+.001*out
 rim.color.setRGB(.20+.76*out,.68-.60*out,1-.83*out);rim2.color.copy(iceRim).lerp(redRim,out);rim2.intensity=1.12+1.54*out
@@ -1731,9 +1778,9 @@ pose(h,ex,act,t);exerciseRig(trainingPose)
 if(!ex&&!h.motions.clap&&!h.casts.clap&&(h.held>=0||h.motions.throw))throwRig(h,objs[h.held],s.objects[h.held])
 let levelY=B.surface(body.position.x,body.position.z,h.y,s);sh.scale.set(1.65*B.sizeOf(h),1.65*B.sizeOf(h),1);sh.position.set(body.position.x,ex?.071:levelY+.035,body.position.z);sh.material.opacity=.92/(1+Math.max(0,h.y-levelY)*.52)
 head.visible=!(human&&ex&&!view.observe);neck.visible=head.visible
-updateBlood(h,clock);grabPose(h)
+updateBlood(h,clock);if(film)grabPose(h);else shakePose(h)
 if(!ex){
-let target=(human?view:B.sight(s,'h')).point
+let target=film?film.gaze||B.add(B.muzzle(h,true),B.vector(h.a,h.pitch||0),6):(human?view:B.sight(s,'h')).point
 let local=torso.worldToLocal(new V(target.x,target.y,target.z)).sub(head.position)
 head.rotation.set(Math.atan2(local.y,Math.hypot(local.x,local.z)),-Math.atan2(local.x,-local.z),0,'YXZ')
 }
@@ -1745,7 +1792,14 @@ p.position.set(b.x,b.y,b.z);p.rotation.set(b.latched?-.12:B.scoutAim(b).pitch,-B
 }
 if(b.anchor){p.quaternion.setFromUnitVectors(new V(0,0,1),b.normal)}p.scale.setScalar(i?.26:.49+.113*m.l);sac.scale.setScalar(i?1:1+.12*m.l+(m.latched?.08*Math.sin(clock*16):0));w.forEach((o,j)=>o.rotation.z=(j?1:-1)*(b.perch?.13+.026*Math.sin(clock*3):.55+.55*Math.sin(clock*81)))})
 if(!m.latched&&!m.meal||scout||human)sipView=null
-if(s.pre>0){lastRole=role;body.visible=true;bugs[0].p.visible=true}
+if(film){
+ lastRole=null;body.visible=true;bugs[0].p.visible=!film.hideBug
+ if(film.lift!=null&&h.held>=0){
+  const tree=objs[h.held],base=s.objects[h.held],u=film.lift
+  tree.quaternion.slerp(new T.Quaternion(),1-u)
+  tree.position.lerp(new V(base.x,base.y,base.z),1-u)
+ }
+}else if(s.pre>0){lastRole=role;body.visible=true;bugs[0].p.visible=true}
 else if(scout){
  const i=swarm.findIndex(b=>b.id===scout.id),eye=swarm[i],aim=B.scoutAim(scout)
  bugs[i].p.visible=false
@@ -1786,15 +1840,15 @@ if(human&&!ex&&h.held>=0){
  carriedBox.setFromObject(prop).expandByScalar(.035*B.sizeOf(h))
  fadeBehind(prop,sightLine.intersectsBox(carriedBox),delta)
 }
-firstPerson(scout||m,human);markTargets(h,swarm,human)
+firstPerson(scout||m,human||!!film);markTargets(h,swarm,human)
 updateFx(s,h,m,human,delta,view.observe)
 kick=Math.max(0,kick-delta)
-if(!scout&&!sipView&&!s.pre&&!style.steady&&kick>0){cam.rotateZ(Math.sin(clock*42)*kick*.022)}
+if(!film&&!scout&&!sipView&&!s.pre&&!style.steady&&kick>0){cam.rotateZ(Math.sin(clock*42)*kick*.022)}
 let zoom=scout?B.scoutFov:human&&ex&&view.observe?52:human?B.athleteFov(h,cam.aspect):64+(m.dive>0?7:0)
-if(!s.pre&&Math.abs(cam.fov-zoom)>.01){cam.fov=scout||human&&ex?zoom:cam.fov+(zoom-cam.fov)*(1-Math.exp(-delta*10));cam.updateProjectionMatrix()}
+if(!film&&!s.pre&&Math.abs(cam.fov-zoom)>.01){cam.fov=scout||human&&ex?zoom:cam.fov+(zoom-cam.fov)*(1-Math.exp(-delta*10));cam.updateProjectionMatrix()}
 drawNames(s,scout?0:!human&&(m.meal||m.seek)||B.streetTarget(s,view)?.id)
 collapseGym(s);art.update(clock,cam);g.render(scene,cam)
-if(!human&&!scout&&!s.pre)view.site=siteAtCenter(s,view)
+if(!film&&!human&&!scout&&!s.pre)view.site=siteAtCenter(s,view)
 let target=human?m:trainingPose?.head||h,v=new V(target.x,target.y+(human?.41:(ex?.47:2.37)*B.sizeOf(h)),target.z).project(cam)
 return{x:(v.x+1)*50,y:(1-v.y)*50,front:v.z<1&&v.z>-1,view}
 }
